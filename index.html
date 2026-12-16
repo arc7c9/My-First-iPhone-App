@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Workout Log">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Workout Log</title>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1></div>
+      <button class="icon-btn" id="historyBtn" aria-label="Workout history">☷</button>
+    </header>
+
+    <section class="panel">
+      <div class="section-head"><h2>Log a workout</h2><span id="today"></span></div>
+      <label for="group">Muscle group</label>
+      <select id="group">
+        <option value="">Choose a muscle group</option>
+        <option>Chest</option><option>Back</option><option>Shoulders</option>
+        <option>Biceps</option><option>Triceps</option><option>Legs</option>
+        <option>Abs</option><option>Cardio</option><option>Other</option>
+      </select>
+
+      <div id="exerciseArea" class="hidden">
+        <label for="exercise">Exercise</label>
+        <div class="inline">
+          <select id="exercise"></select>
+          <button id="addExercise" class="small-btn" type="button">＋</button>
+        </div>
+        <div id="lastInfo" class="last-info">No previous entry for this exercise yet.</div>
+
+        <div class="sets-head">
+          <div><label>Today's sets</label><span class="hint">Enter a different weight or rep count for every set.</span></div>
+          <button id="addSet" class="small-btn add-set" type="button">＋ Add set</button>
+        </div>
+        <div class="set-table-head"><span>SET</span><span>WEIGHT</span><span>REPS</span><span></span></div>
+        <div id="setRows"></div>
+        <div class="unit-row">
+          <span>Weight unit</span>
+          <div class="segmented"><button type="button" class="unit active" data-unit="lb">lb</button><button type="button" class="unit" data-unit="kg">kg</button></div>
+        </div>
+        <label for="notes">Notes <span class="optional">(optional)</span></label>
+        <textarea id="notes" rows="2" placeholder="How did it feel? Any changes?"></textarea>
+        <button id="saveBtn" class="primary">Save workout</button>
+        <p id="savedMsg" class="saved-msg" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="panel today-panel">
+      <div class="section-head"><h2>Today's session</h2><span id="sessionCount">0 entries</span></div>
+      <div id="todayEntries" class="empty">Nothing logged today. Your saved exercises will appear here.</div>
+    </section>
+
+    <section class="panel hidden" id="historyPanel">
+      <div class="section-head"><h2>Workout history</h2><button class="text-btn" id="closeHistory">Close</button></div>
+      <div id="historyEntries" class="empty">No workouts logged yet.</div>
+      <button class="danger-btn" id="exportBtn">Export my data (CSV)</button>
+    </section>
+    <footer>Saved on this iPhone · No account required</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

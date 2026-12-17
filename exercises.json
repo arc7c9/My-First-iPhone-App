@@ -1,0 +1,52 @@
+{
+  "Chest": [
+    "Bench Press",
+    "Incline Dumbbell Press",
+    "Chest Fly",
+    "Push-ups"
+  ],
+  "Back": [
+    "Lat Pulldown",
+    "Seated Cable Row",
+    "Dumbbell Row",
+    "Pull-ups"
+  ],
+  "Shoulders": [
+    "Shoulder Press",
+    "Lateral Raise",
+    "Rear Delt Fly",
+    "Reverse Dumbbell Fly"
+  ],
+  "Biceps": [
+    "Dumbbell Curl",
+    "Hammer Curl",
+    "Preacher Curl"
+  ],
+  "Triceps": [
+    "Triceps Pushdown",
+    "Overhead Triceps Extension",
+    "Close-Grip Bench Press"
+  ],
+  "Legs": [
+    "Squat",
+    "Leg Press",
+    "Romanian Deadlift",
+    "Leg Curl",
+    "Calf Raise"
+  ],
+  "Abs": [
+    "Crunch",
+    "Plank",
+    "Leg Raise"
+  ],
+  "Cardio": [
+    "Treadmill",
+    "Bike",
+    "Elliptical",
+    "Stair Stepper",
+    "Rower"
+  ],
+  "Other": [
+    "Other"
+  ]
+}

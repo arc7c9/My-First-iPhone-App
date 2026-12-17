@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "style": "Consistent dark-navy, blue-accent instructional panels with an opaque athlete, muscle highlighting, and three movement stages.",
+  "exercises": {
+    "dumbbell-biceps-curl": {
+      "name": "Dumbbell Curl",
+      "aliases": [
+        "Dumbbell Curl",
+        "Biceps Curl",
+        "Dumbbell Biceps Curl"
+      ],
+      "group": "Biceps",
+      "image": "exercise-media/dumbbell-biceps-curl.png",
+      "primaryMuscles": [
+        "Biceps brachii"
+      ],
+      "steps": [
+        "Start with arms extended and palms forward.",
+        "Curl the dumbbells while keeping elbows close to your sides.",
+        "Squeeze at the top, then lower with control."
+      ]
+    },
+    "reverse-dumbbell-fly": {
+      "name": "Reverse Dumbbell Fly",
+      "aliases": [
+        "Reverse Dumbbell Fly",
+        "Rear Delt Fly"
+      ],
+      "group": "Shoulders",
+      "image": "exercise-media/reverse-dumbbell-fly.png",
+      "primaryMuscles": [
+        "Rear deltoids"
+      ],
+      "steps": [
+        "Hinge at the hips with a flat back and soft knees.",
+        "Raise the dumbbells out to the sides with a slight elbow bend.",
+        "Return slowly with control."
+      ]
+    }
+  }
+}

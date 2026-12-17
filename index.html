@@ -14,19 +14,17 @@
 </head>
 <body>
 <main class="app">
-<header><div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="sub" id="saveStatus">Saved on this iPhone</p></div><button class="icon-btn" id="historyBtn" aria-label="History">☷</button></header>
-<nav class="tabs"><button class="tab active" data-tab="workout">Workout</button><button class="tab" data-tab="history">History</button><button class="tab" data-tab="manage">Exercises</button><button class="tab" data-tab="backup">Backup</button></nav>
+<header><div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="sub" id="saveStatus">Saved on this iPhone</p></div><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button><nav class="menu-pop hidden" id="menuPop"><button class="menu-item active" data-tab="workout">Workout Log</button><button class="menu-item" data-tab="history">History</button><button class="menu-item" data-tab="manage">Exercises & Groups</button><button class="menu-item" data-tab="backup">Backup & Restore</button></nav></div></header>
 
 <section id="workoutView">
-<section class="panel">
-<div class="section-head"><h2>Active workouts</h2><button class="small-btn" id="newWorkout">＋ New</button></div>
-<div id="workoutSwitcher" class="workout-switcher"></div>
-<div class="row"><div><label for="workoutName">Workout name</label><input id="workoutName" placeholder="e.g. Push day / Circuit A"></div><button class="text-btn" id="finishWorkout">Finish</button></div>
-<p class="hint">Workouts save automatically as you go. Switch between unfinished sessions whenever you need.</p>
+<section class="panel workout-top">
+<div class="section-head"><div><h2>Today’s workout</h2><span id="today"></span></div><button class="primary finish-btn" id="finishWorkout">Finish workout</button></div>
+<div id="workoutSwitcher" class="workout-switcher hidden"></div>
+<div id="exerciseJump" class="exercise-jump"></div>
 </section>
 
-<section class="panel">
-<div class="section-head"><h2>Add exercise</h2><span id="today"></span></div>
+<section class="panel add-panel">
+<div class="section-head"><h2>＋ Add exercise</h2></div>
 <div class="two">
 <div><label for="group">Muscle group</label><select id="group"></select></div>
 <div><label for="exercise">Exercise</label><select id="exercise"></select></div>

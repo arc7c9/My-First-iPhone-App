@@ -14,7 +14,7 @@
 </head>
 <body>
 <main class="app">
-<header><div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="sub" id="saveStatus">Saved on this iPhone</p></div><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button><nav class="menu-pop hidden" id="menuPop"><button class="menu-item active" data-tab="workout">Workout Log</button><button class="menu-item" data-tab="timer">Rest Timer</button><button class="menu-item" data-tab="history">History</button><button class="menu-item" data-tab="manage">Exercises & Groups</button><button class="menu-item" data-tab="backup">Backup & Restore</button></nav></div></header>
+<header><div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="sub" id="saveStatus">Saved on this iPhone</p><p class="version-label">Preview v0.8</p></div><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button><nav class="menu-pop hidden" id="menuPop"><button class="menu-item active" data-tab="workout">Workout Log</button><button class="menu-item" data-tab="timer">Rest Timer</button><button class="menu-item" data-tab="history">History</button><button class="menu-item" data-tab="manage">Exercises & Groups</button><button class="menu-item" data-tab="backup">Backup & Restore</button></nav></div></header>
 
 <section id="workoutView">
 <section class="panel workout-top">
@@ -24,10 +24,10 @@
 </section>
 
 <section class="panel add-panel">
-<div class="section-head"><h2>＋ Add exercise</h2></div>
+<div class="section-head"><h2>Add exercise</h2></div>
 <div class="two">
-<div><label for="group">Muscle group</label><select id="group"></select></div>
-<div><label for="exercise">Exercise</label><select id="exercise"></select></div>
+<div><label for="group">Muscle group</label><select id="group"><option value="">Select a muscle group</option></select></div>
+<div><label for="exercise">Exercise</label><select id="exercise" disabled><option value="">Select a muscle group first</option></select></div>
 </div>
 <div class="row compact"><button class="secondary" id="addExerciseToWorkout">＋ Add to workout</button><button class="text-btn" id="quickAddExercise">＋ New exercise</button></div>
 <div id="exerciseCards"></div>

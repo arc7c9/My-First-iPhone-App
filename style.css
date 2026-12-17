@@ -50,3 +50,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 #timerView .panel .timer{font-size:36px}
 #workoutView .workout-top{padding-bottom:12px}
 #workoutView .workout-top .section-head{margin:0}
+
+.version-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.8;margin:3px 0 0;font-weight:700}
+
+/* V0.8: clean first-use screen */
+#group:invalid,#exercise:invalid{color:var(--muted)}
+#group option:first-child,#exercise option:first-child{color:var(--muted)}
+#exercise:disabled{opacity:.65}
+.add-panel .section-head{margin-bottom:14px}
+.add-panel #exerciseCards:empty{display:none}
+#exerciseCards>.empty{margin:16px 0 4px;padding:14px 0 2px;color:var(--muted);font-size:13px;line-height:1.5}

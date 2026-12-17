@@ -1,16 +1,12 @@
-WORKOUT LOG V6
-==============
+WORKOUT LOG PREVIEW V0.8
+========================
 Changes:
-- Main screen is "Log a workout" with today's date; no workout name or Finish Workout button.
-- Each exercise stays as an editable autosaved card until you tap Submit exercise.
-- A submitted exercise is saved immediately to History.
-- Set checkmarks start the short rest timer.
-- Submitting an exercise starts short rest when other exercise cards are still open (circuit workflow), and long rest when no other exercise is open.
-- Rest timer is in the top-right menu.
-- Exercise library is group-first: select a muscle group, add a group, then add/edit/hide exercises for that group.
-- Keeps the illustration library and V5 local data key.
+- Initial workout screen starts with "Select a muscle group" rather than preselecting Chest.
+- Exercise selector is disabled until a muscle group is chosen.
+- Empty first-use screen is kept simple: Log a workout, today's date, and muscle group selection.
+- New strength exercises start with three blank-weight sets and 10 reps in each set.
+- If an exercise has prior history, its previous set values are prefilled as before and the last-session summary remains visible.
+- Version indicator now reads Preview v0.8.
 
-IMPORTANT:
-Before replacing files, download a full JSON backup if you have entered data.
-Upload all files to the existing repository root on main. Keep the same Pages URL.
-This is a browser app and does not silently sync to iCloud.
+Includes V7 menu, history, exercise library, timer, media illustrations and backup support.
+Upload the package contents to the existing repository root on main. Keep the same Pages URL.

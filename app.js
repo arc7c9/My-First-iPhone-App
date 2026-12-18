@@ -55,7 +55,7 @@ function setTimer(seconds,auto=false){remaining=seconds;renderTimer();if(auto)st
 function renderTimer(){$("timerDisplay").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")}
 function startTimer(){clearInterval(timerInterval);timerRunning=true;$("timerStart").textContent="Running";timerInterval=setInterval(()=>{remaining=Math.max(0,remaining-1);renderTimer();if(!remaining){clearInterval(timerInterval);timerRunning=false;$("timerStart").textContent="Start";$("timerDisplay").classList.add("timer-done")}},1000)}
 function pauseTimer(){clearInterval(timerInterval);timerRunning=false;$("timerStart").textContent="Resume"}
-function showView(name){["timer","manage","backup","history"].forEach(v=>$(`${v}Panel`).classList.toggle("hidden",v!==name));$("menuPop").classList.add("hidden");if(name==="manage")renderManage();if(name==="history")renderHistory();if(name==="timer"){ $("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;renderTimer()}}
+function showView(name){const views={workout:"workoutPanel",timer:"timerPanel",manage:"managePanel",backup:"backupPanel",history:"historyPanel"};Object.entries(views).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==name));$("menuPop").classList.add("hidden");$("historyBtn").setAttribute("aria-expanded","false");if(name==="manage")renderManage();if(name==="history")renderHistory();if(name==="timer"){ $("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;renderTimer()};window.scrollTo(0,0)}
 function submitExercise(){
  const g=$("group").value,x=$("exercise").value,rows=readRows();
  if(!g||!x||!rows.length||rows.some(s=>!s.reps||+s.reps<1)){alert("Enter at least one set with valid reps.");return}
@@ -80,9 +80,9 @@ $("addSet").onclick=()=>{let a=readRows(),last=a.at(-1)||{weight:"",reps:10};a.p
 $("saveBtn").onclick=submitExercise;
 $("notes").addEventListener("input",saveDraft);
 document.querySelectorAll(".unit").forEach(b=>b.onclick=()=>{document.querySelectorAll(".unit").forEach(x=>x.classList.toggle("active",x===b));data.unit=b.dataset.unit;persist()});
-$("historyBtn").onclick=()=>{$("menuPop").classList.toggle("hidden")};
+$("historyBtn").onclick=()=>{const opening=$("menuPop").classList.contains("hidden");$("menuPop").classList.toggle("hidden");$("historyBtn").setAttribute("aria-expanded",String(opening))};
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
-document.querySelectorAll("[data-closeview]").forEach(b=>b.onclick=()=>{$("timerPanel").classList.add("hidden");$("managePanel").classList.add("hidden");$("backupPanel").classList.add("hidden");$("historyPanel").classList.add("hidden")});
+document.querySelectorAll("[data-closeview]").forEach(b=>b.onclick=()=>showView("workout"));
 $("timerStart").onclick=startTimer;$("timerPause").onclick=pauseTimer;$("timerReset").onclick=()=>{pauseTimer();setTimer(data.settings.short)};
 $("saveTimerSettings").onclick=()=>{data.settings.short=Math.max(5,+$("shortRest").value||45);data.settings.long=Math.max(10,+$("longRest").value||120);persist();alert("Timer defaults saved.")};
 $("manageGroup").onchange=renderManage;
@@ -94,8 +94,8 @@ $("backupExport").onclick=()=>download("workout-log-backup.json",JSON.stringify(
 $("backupFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw Error();data={...data,...d};persist();renderToday();alert("Backup restored.")}catch(err){alert("That backup file could not be read.")}};
 $("csvExport").onclick=()=>{const rows=[["Date","Muscle group","Exercise","Set","Weight","Unit","Reps","Notes"]];data.entries.forEach(e=>setsFor(e).forEach((s,i)=>rows.push([e.date,e.group,e.exercise,i+1,s.weight,e.unit,s.reps,e.notes||""])));download("workout-history.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-// Menu-managed history panel
-document.querySelector('[data-view="history"]').onclick=()=>{showView("history");$("historyPanel").classList.remove("hidden")};
+// Every destination is a complete page; start on the workout log.
+showView("workout");
 $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 fillGroupSelect($("group"),"");$("group").selectedIndex=0;
 if(data.unit){document.querySelectorAll(".unit").forEach(b=>b.classList.toggle("active",b.dataset.unit===data.unit))}else data.unit="lb";

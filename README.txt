@@ -1,6 +1,6 @@
-WORKOUT LOG PREVIEW V0.9
+WORKOUT LOG PREVIEW V1.0
 ========================
-V0.9 returns the workout logger to the original V2 layout and control style.
+V1.0 returns the workout logger to the original V2 layout and control style.
 - Muscle group and exercise selectors are in the compact workout form.
 - Small plus buttons add exercises and sets.
 - Today's Session stays directly below the logger.
@@ -16,3 +16,5 @@ DATA:
 Uses the original workout-log-v1 key and attempts to migrate V3 data if V1 data is absent.
 Make a JSON backup before replacing files. Upload all package contents to the existing
 GitHub Pages repository root on main, preserving the same URL.
+
+Navigation fix: all menu destinations now switch complete pages. Workout Log is the default page and is available from the menu. Existing localStorage keys are unchanged.

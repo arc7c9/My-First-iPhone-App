@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const KEY="workout-log-v1", V3KEY="workout-log-v3";
+const BACKUP_SCHEMA="workout-log-full-backup", BACKUP_VERSION=1;
 const defaults={
  Chest:["Bench Press","Incline Dumbbell Press","Chest Fly","Push-ups"],
  Back:["Lat Pulldown","Seated Cable Row","Dumbbell Row","Pull-ups"],
@@ -28,6 +29,26 @@ function load(){
  return d;
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));$("saveStatus")?.replaceChildren(document.createTextNode("Saved on this iPhone"))}
+function fullBackup(){
+ return {backupFormat:BACKUP_SCHEMA,backupVersion:BACKUP_VERSION,exportedAt:new Date().toISOString(),
+  entries:clone(data.entries||[]),custom:clone(data.custom||{}),groups:clone(data.groups||Object.keys(defaults)),
+  unit:data.unit||"lb",drafts:clone(data.drafts||{}),hidden:clone(data.hidden||[]),
+  settings:{short:+data.settings?.short||45,long:+data.settings?.long||120}};
+}
+function normalizeBackup(raw){
+ if(!raw||typeof raw!=="object"||!Array.isArray(raw.entries))throw Error("Missing workout entries");
+ const cleanEntries=raw.entries.map((e,i)=>{
+  if(!e||typeof e!=="object"||!e.exercise||!e.group)throw Error("Invalid workout entry");
+  const sets=Array.isArray(e.setsData)?e.setsData:(Array.isArray(e.sets)?e.sets:[]);
+  return {...e,id:e.id??(Date.now()+i),date:e.date||todayKey(),group:String(e.group),exercise:String(e.exercise),
+   setsData:sets.map(s=>({weight:s.weight??0,reps:s.reps??10})),unit:e.unit||raw.unit||"lb",notes:e.notes||""};
+ });
+ const custom={};Object.entries(raw.custom&&typeof raw.custom==="object"?raw.custom:{}).forEach(([g,list])=>{if(Array.isArray(list))custom[g]=[...new Set(list.map(String).map(x=>x.trim()).filter(Boolean))]});
+ const groups=[...new Set([...(Array.isArray(raw.groups)?raw.groups.map(String):Object.keys(defaults)),...Object.keys(custom)])];
+ return {entries:cleanEntries,custom,groups,unit:raw.unit==="kg"?"kg":"lb",
+  drafts:raw.drafts&&typeof raw.drafts==="object"?raw.drafts:{},hidden:Array.isArray(raw.hidden)?raw.hidden:[],
+  settings:{short:Math.max(5,+raw.settings?.short||45),long:Math.max(10,+raw.settings?.long||120)}};
+}
 function groups(){return [...new Set([...(data.groups||Object.keys(defaults)),...Object.keys(data.custom||{})])]}
 function exercises(g){return [...new Set([...(defaults[g]||[]),...(data.custom[g]||[])])].filter(n=>!data.hidden.includes(g+"::"+n))}
 function setsFor(e){if(Array.isArray(e.setsData))return e.setsData;return Array.from({length:Math.max(1,+e.sets||1)},()=>({weight:+e.weight||0,reps:+e.reps||10}))}
@@ -90,8 +111,14 @@ $("addGroup").onclick=()=>{const n=$("newGroup").value.trim();if(!n)return;if(!d
 $("manageAddExercise").onclick=()=>addExerciseTo($("manageGroup").value);
 $("manageList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=$("manageGroup").value,n=b.dataset.rename||b.dataset.hide;if(b.dataset.rename){const nn=prompt("New exercise name:",n);if(nn&&nn.trim()){data.custom[g]=[...(data.custom[g]||[]),nn.trim()];data.hidden=[...(data.hidden||[]),g+"::"+n];}}else if(b.dataset.hide){data.hidden=[...(data.hidden||[]),g+"::"+n]}persist();renderManage()};
 $("exerciseInfo").onclick=()=>{const m=mediaFor($("exercise").value);if(!m)return;$("mediaInfo").innerHTML=`<img src="${esc(m.image)}" alt="${esc(m.name)}"><p>${esc(m.steps.join(" "))}</p>`;$("mediaInfo").classList.toggle("hidden")};
-$("backupExport").onclick=()=>download("workout-log-backup.json",JSON.stringify(data,null,2),"application/json");
-$("backupFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw Error();data={...data,...d};persist();renderToday();alert("Backup restored.")}catch(err){alert("That backup file could not be read.")}};
+$("backupExport").onclick=()=>download("workout-log-full-backup.json",JSON.stringify(fullBackup(),null,2),"application/json");
+$("backupFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
+ const raw=JSON.parse(await f.text());const restored=normalizeBackup(raw);
+ if(!confirm(`Restore ${restored.entries.length} workout entries and ${Object.values(restored.custom).reduce((n,a)=>n+a.length,0)} custom exercises? This replaces the data currently in this app.`)){e.target.value="";return;}
+ data=restored;persist();fillGroupSelect($("group"),"");$("group").selectedIndex=0;$("exerciseArea").classList.add("hidden");renderToday();renderHistory();renderManage();
+ $("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;
+ document.querySelectorAll(".unit").forEach(b=>b.classList.toggle("active",b.dataset.unit===data.unit));alert("Full backup restored, including custom exercises and settings.");
+ }catch(err){alert("That backup file could not be read or has an unsupported format. No existing data was changed.");}finally{e.target.value=""}};
 $("csvExport").onclick=()=>{const rows=[["Date","Muscle group","Exercise","Set","Weight","Unit","Reps","Notes"]];data.entries.forEach(e=>setsFor(e).forEach((s,i)=>rows.push([e.date,e.group,e.exercise,i+1,s.weight,e.unit,s.reps,e.notes||""])));download("workout-history.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 // Every destination is a complete page; start on the workout log.

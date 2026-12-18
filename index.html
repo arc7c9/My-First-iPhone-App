@@ -1,78 +1,101 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Workout Log">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
-<title>Workout Log</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Workout Log">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Workout Log</title>
 </head>
 <body>
-<main class="app">
-<header><div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="sub" id="saveStatus">Saved on this iPhone</p><p class="version-label">Preview v0.8</p></div><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button><nav class="menu-pop hidden" id="menuPop"><button class="menu-item active" data-tab="workout">Workout Log</button><button class="menu-item" data-tab="timer">Rest Timer</button><button class="menu-item" data-tab="history">History</button><button class="menu-item" data-tab="manage">Exercises & Groups</button><button class="menu-item" data-tab="backup">Backup & Restore</button></nav></div></header>
+  <main class="app">
+    <header>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v0.9</p></div>
+      <div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
+      <nav class="menu-pop hidden" id="menuPop">
+        <button class="menu-item" data-view="timer">Rest timer settings</button>
+        <button class="menu-item" data-view="manage">Exercises & muscle groups</button>
+        <button class="menu-item" data-view="history">Workout history</button>
+        <button class="menu-item" data-view="backup">Backup & restore</button>
+      </nav></div>
+    </header>
 
-<section id="workoutView">
-<section class="panel workout-top">
-<div class="section-head"><div><h2>Log a workout</h2><span id="today"></span></div></div>
-<div id="workoutSwitcher" class="workout-switcher hidden"></div>
-<div id="exerciseJump" class="exercise-jump"></div>
-</section>
+    <section class="panel">
+      <div class="section-head"><h2>Log a workout</h2><span id="today"></span></div>
+      <label for="group">Muscle group</label>
+      <select id="group">
+        <option value="">Choose a muscle group</option>
+        <option>Chest</option><option>Back</option><option>Shoulders</option>
+        <option>Biceps</option><option>Triceps</option><option>Legs</option>
+        <option>Abs</option><option>Cardio</option><option>Other</option>
+      </select>
 
-<section class="panel add-panel">
-<div class="section-head"><h2>Add exercise</h2></div>
-<div class="two">
-<div><label for="group">Muscle group</label><select id="group"><option value="">Select a muscle group</option></select></div>
-<div><label for="exercise">Exercise</label><select id="exercise" disabled><option value="">Select a muscle group first</option></select></div>
-</div>
-<div class="row compact"><button class="secondary" id="addExerciseToWorkout">＋ Add to workout</button><button class="text-btn" id="quickAddExercise">＋ New exercise</button></div>
-<div id="exerciseCards"></div>
-</section>
-<section class="panel hidden" id="timerView">
-<section class="panel"><div class="section-head"><h2>Rest timer</h2><span id="timerDisplay" class="timer">01:30</span></div>
-<div class="timer-controls"><button class="secondary" data-seconds="60">1:00</button><button class="secondary" data-seconds="90">1:30</button><button class="secondary" data-seconds="120">2:00</button><button class="secondary" data-seconds="180">3:00</button></div>
-<div class="row compact"><button class="primary" id="startTimer">Start timer</button><button class="secondary" id="resetTimer">Reset</button></div>
-<label for="customSeconds">Custom rest (seconds)</label><div class="row"><input id="customSeconds" type="number" min="5" max="3600" value="90"><button class="secondary" id="setCustomTimer">Set</button></div>
-</section>
-</section>
-</section>
+      <div id="exerciseArea" class="hidden">
+        <label for="exercise">Exercise</label>
+        <div class="inline">
+          <select id="exercise"></select>
+          <button id="addExercise" class="small-btn" type="button" aria-label="Add exercise">＋</button><button id="exerciseInfo" class="small-btn info-btn hidden" type="button" aria-label="Exercise information">ⓘ</button>
+        </div>
+        <div id="lastInfo" class="last-info">No previous entry for this exercise yet.</div><div id="mediaInfo" class="media-info hidden"></div>
 
-<section id="historyView" class="hidden">
-<section class="panel"><div class="section-head"><h2>Workout history</h2><button class="text-btn" id="exportCsv">Export CSV</button></div><div id="historyEntries" class="empty">No completed workouts yet.</div></section>
-</section>
+        <div class="sets-head">
+          <div><label>Today's sets</label><span class="hint">Enter a different weight or rep count for every set.</span></div>
+          <button id="addSet" class="small-btn add-set" type="button">＋ Add set</button>
+        </div>
+        <div class="set-table-head"><span>SET</span><span>WEIGHT</span><span>REPS</span><span></span></div>
+        <div id="setRows"></div>
+        <div class="unit-row">
+          <span>Weight unit</span>
+          <div class="segmented"><button type="button" class="unit active" data-unit="lb">lb</button><button type="button" class="unit" data-unit="kg">kg</button></div>
+        </div>
+        <label for="notes">Notes <span class="optional">(optional)</span></label>
+        <textarea id="notes" rows="2" placeholder="How did it feel? Any changes?"></textarea>
+        <button id="saveBtn" class="primary">Save workout</button>
+        <p id="savedMsg" class="saved-msg" aria-live="polite"></p>
+      </div>
+    </section>
 
-<section id="manageView" class="hidden">
-<section class="panel">
-<div class="section-head"><h2>Exercise library</h2></div>
-<p class="hint">Choose a muscle group to see and manage its exercises.</p>
-<label for="manageGroup">Muscle group</label>
-<select id="manageGroup"></select>
-<div class="row compact"><input id="newGroup" placeholder="New muscle group"><button class="secondary" id="addGroup">＋ Add group</button></div>
-</section>
-<section class="panel">
-<div class="section-head"><h2 id="manageGroupTitle">Exercises</h2><button class="primary" id="createExercise">＋ Add exercise</button></div>
-<div id="manageList"></div>
-</section>
-</section>
+    <section class="panel today-panel">
+      <div class="section-head"><h2>Today's session</h2><span id="sessionCount">0 entries</span></div>
+      <div id="todayEntries" class="empty">Nothing logged today. Your saved exercises will appear here.</div>
+    </section>
 
-
-<section id="backupView" class="hidden">
-<section class="panel"><h2>Backup & restore</h2>
-<p>Workouts are saved automatically in this browser on this iPhone. Create a full JSON backup and save it in Files, iCloud Drive, or Dropbox. Restore it later if you change phones or clear browser data.</p>
-<div class="backup-actions"><button class="primary" id="backupJson">Download full backup (JSON)</button><button class="secondary" id="importJson">Restore from backup (JSON)</button><button class="secondary" id="importCsv">Import workout history (CSV)</button><button class="secondary" id="exportCsv2">Export spreadsheet (CSV)</button></div>
-<input id="jsonFile" type="file" accept=".json,application/json" hidden>
-<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
-<div class="notice"><strong>Important:</strong> this web-app version cannot silently sync files to iCloud. Save a JSON backup to iCloud Drive periodically. Automatic cloud syncing is a native-app feature; local autosaving works without internet.</div>
-<div id="backupMessage" class="status" aria-live="polite"></div>
-</section>
-<section class="panel"><h2>Data safety</h2><p id="dataStats"></p><button class="danger" id="clearData">Delete all app data</button></section>
-</section>
-<footer>Autosaves on this iPhone · Back up regularly to Files or iCloud Drive</footer>
-</main>
-<div id="modal" class="modal hidden"><div class="modal-card"><div class="section-head"><h2 id="modalTitle">Confirm</h2><button class="text-btn" id="modalClose">Close</button></div><div id="modalBody"></div></div></div>
-<script src="app.js"></script>
-</body></html>
+    <section class="panel hidden" id="historyPanel">
+      <div class="section-head"><h2>Workout history</h2><button class="text-btn" id="closeHistory">Close</button></div>
+      <div id="historyEntries" class="empty">No workouts logged yet.</div>
+      <button class="danger-btn" id="exportBtn">Export my data (CSV)</button>
+    </section>
+    <section class="panel hidden" id="timerPanel">
+      <div class="section-head"><h2>Rest timer</h2><button class="text-btn" data-closeview>Back to workout</button></div>
+      <div class="timer-display" id="timerDisplay">00:45</div>
+      <div class="timer-controls"><button class="small-btn" id="timerStart">Start</button><button class="small-btn" id="timerPause">Pause</button><button class="small-btn" id="timerReset">Reset</button></div>
+      <div class="timer-settings">
+        <label for="shortRest">Short rest (between sets / circuit exercises)</label><input id="shortRest" type="number" min="5" max="600" value="45">
+        <label for="longRest">Long rest (after an exercise / circuit)</label><input id="longRest" type="number" min="10" max="900" value="120">
+        <button class="primary" id="saveTimerSettings">Save timer defaults</button>
+      </div>
+      <p class="hint">The timer starts automatically after saving an exercise. Alerts are visual only so audiobook playback is not interrupted.</p>
+    </section>
+    <section class="panel hidden" id="managePanel">
+      <div class="section-head"><h2>Exercise library</h2><button class="text-btn" data-closeview>Back to workout</button></div>
+      <label for="manageGroup">Select a muscle group</label><select id="manageGroup"></select>
+      <div class="inline"><input id="newGroup" placeholder="New muscle group"><button class="small-btn" id="addGroup">＋</button></div>
+      <div class="sets-head"><strong id="manageTitle">Exercises</strong><button class="small-btn" id="manageAddExercise">＋</button></div>
+      <div id="manageList"></div>
+    </section>
+    <section class="panel hidden" id="backupPanel">
+      <div class="section-head"><h2>Backup & restore</h2><button class="text-btn" data-closeview>Back to workout</button></div>
+      <button class="primary" id="backupExport">Export full backup (JSON)</button>
+      <label for="backupFile">Restore backup</label><input id="backupFile" type="file" accept=".json,application/json">
+      <button class="danger-btn" id="csvExport">Export CSV</button>
+    </section>
+    <footer>Saved on this iPhone · No account required</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

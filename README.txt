@@ -1,12 +1,18 @@
-WORKOUT LOG PREVIEW V0.8
+WORKOUT LOG PREVIEW V0.9
 ========================
-Changes:
-- Initial workout screen starts with "Select a muscle group" rather than preselecting Chest.
-- Exercise selector is disabled until a muscle group is chosen.
-- Empty first-use screen is kept simple: Log a workout, today's date, and muscle group selection.
-- New strength exercises start with three blank-weight sets and 10 reps in each set.
-- If an exercise has prior history, its previous set values are prefilled as before and the last-session summary remains visible.
-- Version indicator now reads Preview v0.8.
+V0.9 returns the workout logger to the original V2 layout and control style.
+- Muscle group and exercise selectors are in the compact workout form.
+- Small plus buttons add exercises and sets.
+- Today's Session stays directly below the logger.
+- Previous performance is shown and used to prefill reps; new exercises start at 10 reps with blank weight.
+- Exercise selection autosaves an unfinished draft so you can switch away and return.
+- Saving an exercise logs it and automatically starts the short or long rest timer.
+- Short/long timer defaults are configurable from the menu.
+- Timer alerts are visual only; no sound or vibration, so audiobook playback is not interrupted.
+- Menu includes timer settings, exercise/muscle-group management, history, and backup/restore.
+- Exercise illustration library retained.
 
-Includes V7 menu, history, exercise library, timer, media illustrations and backup support.
-Upload the package contents to the existing repository root on main. Keep the same Pages URL.
+DATA:
+Uses the original workout-log-v1 key and attempts to migrate V3 data if V1 data is absent.
+Make a JSON backup before replacing files. Upload all package contents to the existing
+GitHub Pages repository root on main, preserving the same URL.

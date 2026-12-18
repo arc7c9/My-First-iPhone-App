@@ -9,7 +9,7 @@ const defaults={
  Biceps:["Dumbbell Curl","Hammer Curl","Preacher Curl"],
  Triceps:["Triceps Pushdown","Overhead Triceps Extension","Close-Grip Bench Press"],
  Legs:["Squat","Leg Press","Romanian Deadlift","Leg Curl","Calf Raise"],
- Abs:["Crunch","Plank","Leg Raise"],Cardio:["Treadmill","Bike","Elliptical","Stair Stepper","Rower"],Other:["Other"]
+ Abs:["Crunch","Plank","Leg Raise"],Cardio:["Treadmill","Bike","Elliptical","Stair Stepper","Rower"]
 };
 const clone=x=>JSON.parse(JSON.stringify(x));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -26,6 +26,7 @@ function load(){
    if(v3){d.entries=(v3.entries||[]).map(e=>({id:e.id||Date.now(),date:e.date||todayKey(),group:e.group,exercise:e.name||e.exercise,setsData:e.sets||[],unit:e.unit||"lb",notes:e.notes||""}));}
   }
  }catch(e){}
+ d.groups=(Array.isArray(d.groups)?d.groups:Object.keys(defaults)).filter(g=>g!=="Other"); if(d.custom&&Object.prototype.hasOwnProperty.call(d.custom,"Other"))delete d.custom.Other;
  return d;
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));$("saveStatus")?.replaceChildren(document.createTextNode("Saved on this iPhone"))}
@@ -43,13 +44,13 @@ function normalizeBackup(raw){
   return {...e,id:e.id??(Date.now()+i),date:e.date||todayKey(),group:String(e.group),exercise:String(e.exercise),
    setsData:sets.map(s=>({weight:s.weight??0,reps:s.reps??10})),unit:e.unit||raw.unit||"lb",notes:e.notes||""};
  });
- const custom={};Object.entries(raw.custom&&typeof raw.custom==="object"?raw.custom:{}).forEach(([g,list])=>{if(Array.isArray(list))custom[g]=[...new Set(list.map(String).map(x=>x.trim()).filter(Boolean))]});
- const groups=[...new Set([...(Array.isArray(raw.groups)?raw.groups.map(String):Object.keys(defaults)),...Object.keys(custom)])];
+ const custom={};Object.entries(raw.custom&&typeof raw.custom==="object"?raw.custom:{}).forEach(([g,list])=>{if(g!=="Other"&&Array.isArray(list))custom[g]=[...new Set(list.map(String).map(x=>x.trim()).filter(Boolean))]});
+ const groups=[...new Set([...(Array.isArray(raw.groups)?raw.groups.map(String):Object.keys(defaults)),...Object.keys(custom)])].filter(g=>g!=="Other");
  return {entries:cleanEntries,custom,groups,unit:raw.unit==="kg"?"kg":"lb",
   drafts:raw.drafts&&typeof raw.drafts==="object"?raw.drafts:{},hidden:Array.isArray(raw.hidden)?raw.hidden:[],
   settings:{short:Math.max(5,+raw.settings?.short||45),long:Math.max(10,+raw.settings?.long||120)}};
 }
-function groups(){return [...new Set([...(data.groups||Object.keys(defaults)),...Object.keys(data.custom||{})])]}
+function groups(){return [...new Set([...(data.groups||Object.keys(defaults)),...Object.keys(data.custom||{})])].filter(g=>g!=="Other")}
 function exercises(g){return [...new Set([...(defaults[g]||[]),...(data.custom[g]||[])])].filter(n=>!data.hidden.includes(g+"::"+n))}
 function setsFor(e){if(Array.isArray(e.setsData))return e.setsData;return Array.from({length:Math.max(1,+e.sets||1)},()=>({weight:+e.weight||0,reps:+e.reps||10}))}
 function latest(g,x){return data.entries.filter(e=>e.group===g&&e.exercise===x).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0]}
@@ -60,7 +61,7 @@ function renderRows(rows){$("setRows").innerHTML=rows.map((s,i)=>`<div class="se
  $("setRows").querySelectorAll("input").forEach(i=>i.addEventListener("input",saveDraft));
 }
 function saveDraft(){if(!$("group").value||!$("exercise").value)return;const k=draftKey($("group").value,$("exercise").value);data.drafts[k]={group:$("group").value,exercise:$("exercise").value,setsData:readRows(),notes:$("notes").value,startedAt:data.drafts[k]?.startedAt||new Date().toISOString()};persist()}
-function fillGroupSelect(el,selected){el.innerHTML=groups().map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");if(selected&&groups().includes(selected))el.value=selected}
+function fillGroupSelect(el,selected){el.innerHTML=`<option value="">Select a muscle group</option>`+groups().map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");el.value=selected&&groups().includes(selected)?selected:""}
 function populateExercises(keep){const g=$("group").value,list=exercises(g);$("exercise").innerHTML=list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");if(keep&&list.includes(keep))$("exercise").value=keep;else if(list.length)$("exercise").selectedIndex=0;updateExercise()}
 function updateExercise(skipDraft=false){
  const g=$("group").value,x=$("exercise").value;if(!g||!x)return;

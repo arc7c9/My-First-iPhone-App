@@ -23,3 +23,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 
 .rest-status{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#172437;color:var(--text);font-size:14px;font-weight:750;text-align:center}
 .rest-status.rest-complete{border-color:var(--accent);color:var(--accent)}
+
+/* Cardio uses session measurements, never strength sets or weight/reps. */
+.cardio-fields{margin-top:12px}.cardio-fields label{margin:12px 0 6px}.cardio-fields input{margin-bottom:4px}
+
+.entry-actions{display:flex;gap:16px;margin-top:8px}.entry-actions .text-btn{padding:4px 0}.entry-actions .danger-text{color:#ff9da8}

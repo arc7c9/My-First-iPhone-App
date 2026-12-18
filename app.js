@@ -55,22 +55,33 @@ function exercises(g){return [...new Set([...(defaults[g]||[]),...(data.custom[g
 function setsFor(e){if(Array.isArray(e.setsData))return e.setsData;return Array.from({length:Math.max(1,+e.sets||1)},()=>({weight:+e.weight||0,reps:+e.reps||10}))}
 function latest(g,x){return data.entries.filter(e=>e.group===g&&e.exercise===x).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0]}
 function draftKey(g,x){return g+"::"+x}
+const cardioFields={
+ Treadmill:[['time','Time','min'],['distance','Distance','mi'],['speed','Speed','mph'],['incline','Incline','%'],['calories','Calories','kcal']],
+ Bike:[['time','Time','min'],['distance','Distance','mi'],['speed','Speed','mph'],['resistance','Resistance','level'],['calories','Calories','kcal']],
+ Elliptical:[['time','Time','min'],['distance','Distance','mi'],['speed','Speed','mph'],['resistance','Resistance','level'],['calories','Calories','kcal']],
+ 'Stair Stepper':[['time','Time','min'],['steps','Steps','steps'],['level','Level','level'],['calories','Calories','kcal']],
+ Rower:[['time','Time','min'],['distance','Distance','m'],['resistance','Resistance','level'],['strokeRate','Stroke Rate','spm'],['calories','Calories','kcal']]
+};
+function isCardio(g,x){return g==='Cardio'&&!!cardioFields[x]}
+function readCardio(){const out={};document.querySelectorAll('#cardioFields input').forEach(i=>out[i.dataset.field]=i.value);return out}
+function renderCardio(values={}){const x=$("exercise").value,fields=cardioFields[x]||[];$("cardioFields").innerHTML=fields.map(([key,label,unit])=>`<label for="cardio-${key}">${label} <span class="optional">(${unit})</span></label><input id="cardio-${key}" data-field="${key}" type="number" min="0" step="any" inputmode="decimal" placeholder="${label}" value="${esc(values[key]??'')}">`).join('');$("cardioFields").querySelectorAll('input').forEach(i=>i.addEventListener('input',saveDraft))}
 function readRows(){return [...$("setRows").querySelectorAll(".set-row")].map(r=>({weight:r.querySelector(".set-weight").value,reps:r.querySelector(".set-reps").value}))}
 function renderRows(rows){$("setRows").innerHTML=rows.map((s,i)=>`<div class="set-row" data-index="${i}"><span class="set-number">${i+1}</span><input class="set-weight" type="number" min="0" step=".5" inputmode="decimal" placeholder="0" value="${esc(s.weight??"")}" aria-label="Set ${i+1} weight"><input class="set-reps" type="number" min="1" step="1" inputmode="numeric" value="${esc(s.reps??10)}" aria-label="Set ${i+1} reps"><button class="remove-set" type="button" aria-label="Remove set">×</button></div>`).join("");
  $("setRows").querySelectorAll(".remove-set").forEach(b=>b.onclick=()=>{let a=readRows();if(a.length>1)a.splice(+b.closest(".set-row").dataset.index,1);renderRows(a);saveDraft()});
  $("setRows").querySelectorAll("input").forEach(i=>i.addEventListener("input",saveDraft));
 }
-function saveDraft(){if(!$("group").value||!$("exercise").value)return;const k=draftKey($("group").value,$("exercise").value);data.drafts[k]={group:$("group").value,exercise:$("exercise").value,setsData:readRows(),notes:$("notes").value,startedAt:data.drafts[k]?.startedAt||new Date().toISOString()};persist()}
+function saveDraft(){if(!$("group").value||!$("exercise").value)return;const k=draftKey($("group").value,$("exercise").value);data.drafts[k]={group:$("group").value,exercise:$("exercise").value,setsData:isCardio($("group").value,$("exercise").value)?[]:readRows(),cardioData:isCardio($("group").value,$("exercise").value)?readCardio():null,notes:$("notes").value,startedAt:data.drafts[k]?.startedAt||new Date().toISOString()};persist()}
 function fillGroupSelect(el,selected){el.innerHTML=`<option value="">Select a muscle group</option>`+groups().map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");el.value=selected&&groups().includes(selected)?selected:""}
 function populateExercises(keep){const g=$("group").value,list=exercises(g);$("exercise").innerHTML=list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");if(keep&&list.includes(keep))$("exercise").value=keep;else if(list.length)$("exercise").selectedIndex=0;updateExercise()}
 function updateExercise(skipDraft=false){
  const g=$("group").value,x=$("exercise").value;if(!g||!x)return;
- const prev=latest(g,x),k=draftKey(g,x),draft=data.drafts[k];
- if(draft){$("lastInfo").innerHTML="<b>Unfinished entry saved.</b> Pick up where you left off.";renderRows(clone(draft.setsData));$("notes").value=draft.notes||""}
- else if(prev){const ss=setsFor(prev);$("lastInfo").innerHTML=`<b>Last logged:</b> ${prettyDate(prev.date)}<br>${esc(ss.map((s,i)=>`Set ${i+1}: ${s.weight||0} ${prev.unit} × ${s.reps}`).join(" · "))}<br><span>Previous values loaded. Adjust as needed.</span>`;renderRows(ss.map(s=>({...s,weight:""})));$("notes").value=""}
- else{$("lastInfo").textContent="No previous entry yet. Starting suggestion: 3 sets × 10 reps.";renderRows([{weight:"",reps:10},{weight:"",reps:10},{weight:"",reps:10}]);$("notes").value=""}
- const media=mediaFor(x);$("exerciseInfo").classList.toggle("hidden",!media);$("mediaInfo").classList.add("hidden");
- if(!skipDraft)saveDraft();
+ const cardio=isCardio(g,x),prev=latest(g,x),k=draftKey(g,x),draft=data.drafts[k];
+ $("strengthFields").classList.toggle('hidden',cardio);$("cardioFields").classList.toggle('hidden',!cardio);
+ if(cardio){const values=draft?.cardioData||(prev?.cardioData)||{};renderCardio(values);$("lastInfo").innerHTML=draft?"<b>Unfinished Cardio Entry Saved.</b> Pick Up Where You Left Off.":prev?`<b>Last Logged:</b> ${prettyDate(prev.date)}<br>${esc(describeCardio(prev))}`:"Enter Your Cardio Session Details.";$("notes").value=draft?.notes||"";}
+ else {if(draft){$("lastInfo").innerHTML="<b>Unfinished Entry Saved.</b> Pick Up Where You Left Off.";renderRows(clone(draft.setsData));$("notes").value=draft.notes||""}
+ else if(prev){const ss=setsFor(prev);$("lastInfo").innerHTML=`<b>Last Logged:</b> ${prettyDate(prev.date)}<br>${esc(ss.map((s,i)=>`Set ${i+1}: ${s.weight||0} ${prev.unit} × ${s.reps}`).join(" · "))}<br><span>Previous Values Loaded. Adjust As Needed.</span>`;renderRows(ss.map(s=>({...s,weight:""})));$("notes").value=""}
+ else{$("lastInfo").textContent="No Previous Entry Yet. Starting Suggestion: 3 Sets × 10 Reps.";renderRows([{weight:"",reps:10},{weight:"",reps:10},{weight:"",reps:10}]);$("notes").value=""}}
+ const media=mediaFor(x);$("exerciseInfo").classList.toggle("hidden",!media);$("mediaInfo").classList.add("hidden");if(!skipDraft)saveDraft();
 }
 function mediaFor(name){let m={};try{m=JSON.parse(document.getElementById("mediaManifest").textContent)}catch(e){}return Object.values(m.exercises||{}).find(x=>(x.aliases||[x.name]).some(a=>a.toLowerCase()===String(name).toLowerCase()))}
 function setTimer(seconds,auto=false){remaining=seconds;renderTimer();if(auto)startTimer()}
@@ -79,20 +90,30 @@ function startTimer(){clearInterval(timerInterval);timerRunning=true;$("timerDis
 
 function showView(name){const views={workout:"workoutPanel",timer:"timerPanel",manage:"managePanel",backup:"backupPanel",history:"historyPanel"};Object.entries(views).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==name));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("menuPop").classList.add("hidden");$("historyBtn").setAttribute("aria-expanded","false");if(name==="manage")renderManage();if(name==="history")renderHistory();if(name==="timer"){ $("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;renderTimer()};window.scrollTo(0,0)}
 function submitExercise(){
- const g=$("group").value,x=$("exercise").value,rows=readRows();
- if(!g||!x||!rows.length||rows.some(s=>!s.reps||+s.reps<1)){alert("Enter at least one set with valid reps.");return}
- const k=draftKey(g,x),draft=data.drafts[k]||{startedAt:new Date().toISOString()};
- const now=new Date().toISOString(),otherDrafts=Object.values(data.drafts).filter(d=>draftKey(d.group,d.exercise)!==k);
- const circuit=otherDrafts.some(d=>new Date(d.startedAt)<=new Date(now));
- const e={id:Date.now(),date:todayKey(),group:g,exercise:x,setsData:rows.map(s=>({weight:+s.weight||0,reps:+s.reps})),unit:data.unit||"lb",notes:$("notes").value.trim(),startedAt:draft.startedAt,endedAt:now,circuit};
- data.entries.push(e);delete data.drafts[k];persist();renderToday();
- setTimer(circuit?data.settings.short:data.settings.long,true);
- $("savedMsg").textContent="Saved. Rest timer started.";updateExercise(true);
+ const g=$("group").value,x=$("exercise").value,cardio=isCardio(g,x),rows=cardio?[]:readRows(),cardioData=cardio?readCardio():null;
+ if(!g||!x||(cardio?!Object.values(cardioData).some(v=>v!==''&&Number(v)>0):(!rows.length||rows.some(s=>!s.reps||+s.reps<1)))){alert(cardio?"Enter At Least One Cardio Measurement.":"Enter At Least One Set With Valid Reps.");return}
+ const k=draftKey(g,x),draft=data.drafts[k]||{startedAt:new Date().toISOString()};const now=new Date().toISOString(),otherDrafts=Object.values(data.drafts).filter(d=>draftKey(d.group,d.exercise)!==k),circuit=otherDrafts.some(d=>new Date(d.startedAt)<=new Date(now));
+ const e={id:Date.now(),date:todayKey(),group:g,exercise:x,setsData:cardio?[]:rows.map(s=>({weight:+s.weight||0,reps:+s.reps})),...(cardio?{cardioData}:{unit:data.unit||"lb"}),notes:$("notes").value.trim(),startedAt:draft.startedAt,endedAt:now,circuit};
+ data.entries.push(e);delete data.drafts[k];persist();renderToday();if(!cardio)setTimer(circuit?data.settings.short:data.settings.long,true);$("savedMsg").textContent=cardio?"Cardio Session Saved.":"Saved. Rest Timer Started.";updateExercise(true);
 }
-function renderToday(){const arr=data.entries.filter(e=>e.date===todayKey()).sort((a,b)=>b.id-a.id);$("sessionCount").textContent=`${arr.length} ${arr.length===1?"entry":"entries"}`;$("todayEntries").innerHTML=arr.length?arr.map(entryHTML).join(""):'<div class="empty">Nothing logged today. Your saved exercises will appear here.</div>'}
+function renderToday(){const arr=data.entries.filter(e=>e.date===todayKey()).sort((a,b)=>b.id-a.id);$("sessionCount").textContent=`${arr.length} ${arr.length===1?"entry":"entries"}`;$("todayEntries").innerHTML=arr.length?arr.map(entryHTML).join(""):'<div class="empty">Nothing logged today. Your saved exercises will appear here.</div>';bindEntryActions($("todayEntries"))}
+function describeCardio(e){const fields=cardioFields[e.exercise]||[];return fields.filter(([k])=>e.cardioData?.[k]!==undefined&&e.cardioData[k]!==''&&e.cardioData[k]!==null).map(([k,label,unit])=>`${label}: ${e.cardioData[k]} ${unit}`).join(' · ')}
 function describeSets(e){return setsFor(e).map((s,i)=>`S${i+1}: ${s.weight||0} ${e.unit} × ${s.reps}`).join(" · ")}
-function entryHTML(e){return `<div class="entry"><strong>${esc(e.exercise)}</strong><small>${esc(e.group)} · ${prettyDate(e.date)}<br>${esc(describeSets(e))}${e.notes?"<br>"+esc(e.notes):""}</small></div>`}
-function renderHistory(){const a=[...data.entries].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);$("historyEntries").innerHTML=a.length?a.map(entryHTML).join(""):'<div class="empty">No workouts logged yet.</div>'}
+function entryHTML(e){return `<div class="entry" data-entry-id="${esc(e.id)}"><strong>${esc(e.exercise)}</strong><small>${esc(e.group)} · ${prettyDate(e.date)}<br>${esc(e.cardioData?describeCardio(e):describeSets(e))}${e.notes?"<br>"+esc(e.notes):""}</small><div class="entry-actions"><button class="text-btn" type="button" data-edit-entry="${esc(e.id)}">Edit</button><button class="text-btn danger-text" type="button" data-delete-entry="${esc(e.id)}">Delete</button></div></div>`}
+function renderHistory(){const a=[...data.entries].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);$("historyEntries").innerHTML=a.length?a.map(entryHTML).join(""):'<div class="empty">No workouts logged yet.</div>';bindEntryActions($("historyEntries"))}
+function editEntry(id){
+ const e=data.entries.find(x=>String(x.id)===String(id));if(!e)return;
+ const date=prompt("Workout date (YYYY-MM-DD):",e.date);if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Enter the date as YYYY-MM-DD.");return;}
+ const group=prompt("Muscle group:",e.group);if(group===null)return;if(!group.trim()||group.trim()==="Other"){alert("Enter a valid muscle group.");return;}
+ const exercise=prompt("Exercise:",e.exercise);if(exercise===null)return;if(!exercise.trim())return;
+ const notes=prompt("Notes:",e.notes||"");if(notes===null)return;
+ const cardio=isCardio(group.trim(),exercise.trim());let setsData=e.setsData||[],cardioData=e.cardioData||null;
+ if(cardio){cardioData={...(cardioData||{})};for(const [key,label,unit] of cardioFields[exercise.trim()]){const value=prompt(`${label} (${unit}):`,cardioData[key]??"");if(value===null)return;if(value!==""&&(!Number.isFinite(Number(value))||Number(value)<0)){alert(`Enter a valid ${label.toLowerCase()} value.`);return;}cardioData[key]=value;}}
+ else {const raw=prompt("Strength sets as JSON array (each set has weight and reps):",JSON.stringify(setsFor(e)));if(raw===null)return;try{const parsed=JSON.parse(raw);if(!Array.isArray(parsed)||!parsed.length||parsed.some(x=>!x||!Number.isFinite(Number(x.reps))||Number(x.reps)<1||!Number.isFinite(Number(x.weight??0))||Number(x.weight??0)<0))throw Error();setsData=parsed.map(x=>({weight:Number(x.weight)||0,reps:Number(x.reps)}));}catch{alert('Sets were not valid. Use an array such as [{"weight":20,"reps":10}].');return;}cardioData=null;}
+ Object.assign(e,{date,group:group.trim(),exercise:exercise.trim(),notes:notes.trim(),...(cardio?{cardioData,setsData:[]}:{setsData,unit:e.unit||data.unit||"lb"})});persist();renderToday();renderHistory();
+}
+function deleteEntry(id){const e=data.entries.find(x=>String(x.id)===String(id));if(!e)return;if(!confirm(`Delete ${e.exercise} from ${prettyDate(e.date)}? This cannot be undone.`))return;data.entries=data.entries.filter(x=>String(x.id)!==String(id));persist();renderToday();renderHistory();}
+function bindEntryActions(root){root.onclick=ev=>{const edit=ev.target.closest('[data-edit-entry]'),del=ev.target.closest('[data-delete-entry]');if(edit)editEntry(edit.dataset.editEntry);else if(del)deleteEntry(del.dataset.deleteEntry)}}
 function renderManage(selected){const keep=selected!==undefined?selected:$("manageGroup").value;fillGroupSelect($("manageGroup"),keep||$("group").value);const g=$("manageGroup").value;$("manageTitle").textContent=g?g+" Exercises":"Exercises";$("manageList").innerHTML=g?(exercises(g).map(n=>`<div class="manage-item"><span>${esc(n)}</span><button class="text-btn" data-rename="${esc(n)}">Rename</button><button class="text-btn" data-hide="${esc(n)}">Hide</button></div>`).join("")||'<p class="empty">No Exercises In This Group.</p>'):'<p class="empty">Select a Muscle Group to Manage Its Exercises.</p>';}
 function addExerciseTo(g){const n=prompt("Exercise name:");if(!n||!n.trim())return;data.custom[g]=[...(data.custom[g]||[]),n.trim()];persist();renderManage();if(g===$("group").value)populateExercises(n.trim())}
 $("group").onchange=()=>{$("exerciseArea").classList.remove("hidden");populateExercises()};
@@ -124,7 +145,7 @@ $("backupFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
  $("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;
  document.querySelectorAll(".unit").forEach(b=>b.classList.toggle("active",b.dataset.unit===data.unit));alert("Full backup restored, including custom exercises and settings.");
  }catch(err){alert("That backup file could not be read or has an unsupported format. No existing data was changed.");}finally{e.target.value=""}};
-$("csvExport").onclick=()=>{const rows=[["Date","Muscle group","Exercise","Set","Weight","Unit","Reps","Notes"]];data.entries.forEach(e=>setsFor(e).forEach((s,i)=>rows.push([e.date,e.group,e.exercise,i+1,s.weight,e.unit,s.reps,e.notes||""])));download("workout-history.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
+$("csvExport").onclick=()=>{const rows=[["Date","Muscle Group","Exercise","Set","Weight","Unit","Reps","Cardio Details","Notes"]];data.entries.forEach(e=>{if(e.cardioData)rows.push([e.date,e.group,e.exercise,"","","","",describeCardio(e),e.notes||""]);else setsFor(e).forEach((s,i)=>rows.push([e.date,e.group,e.exercise,i+1,s.weight,e.unit,s.reps,"",e.notes||""]));});download("workout-history.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv")};
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 // Every destination is a complete page; start on the workout log.
 showView("workout");

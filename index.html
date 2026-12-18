@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v1.2</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v1.4</p></div>
       <div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -45,6 +45,7 @@
         </div>
         <div id="lastInfo" class="last-info">No previous entry for this exercise yet.</div><div id="mediaInfo" class="media-info hidden"></div>
 
+        <div id="strengthFields">
         <div class="sets-head">
           <div><label>Today's sets</label><span class="hint">Enter a different weight or rep count for every set.</span></div>
           <button id="addSet" class="small-btn add-set" type="button">＋ Add Set</button>
@@ -55,6 +56,8 @@
           <span>Weight Unit</span>
           <div class="segmented"><button type="button" class="unit active" data-unit="lb">lb</button><button type="button" class="unit" data-unit="kg">kg</button></div>
         </div>
+        </div>
+        <div id="cardioFields" class="cardio-fields hidden"></div>
         <label for="notes">Notes <span class="optional">(optional)</span></label>
         <textarea id="notes" rows="2" placeholder="How did it feel? Any changes?"></textarea>
         <button id="saveBtn" class="primary">Save Workout</button>

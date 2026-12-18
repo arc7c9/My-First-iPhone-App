@@ -15,21 +15,21 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v1.1</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v1.2</p></div>
       <div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
-        <button class="menu-item" data-view="timer">Rest timer</button>
-        <button class="menu-item" data-view="manage">Exercises & muscle groups</button>
-        <button class="menu-item" data-view="history">Workout history</button>
-        <button class="menu-item" data-view="backup">Backup & restore</button>
+        <button class="menu-item" data-view="timer">Rest Timer Settings</button>
+        <button class="menu-item" data-view="manage">Exercises & Muscle Groups</button>
+        <button class="menu-item" data-view="history">Workout History</button>
+        <button class="menu-item" data-view="backup">Backup & Restore</button>
       </nav></div>
     </header>
 
     <div id="workoutPanel" class="page-view">
     <section class="panel">
-      <div class="section-head"><h2>Log a workout</h2><span id="today"></span></div>
-      <label for="group">Muscle group</label>
+      <div class="section-head"><h2>Log a Workout</h2><span id="today"></span></div>
+      <label for="group">Muscle Group</label>
       <select id="group">
         <option value="">Select a muscle group</option>
         <option>Chest</option><option>Back</option><option>Shoulders</option>
@@ -47,18 +47,19 @@
 
         <div class="sets-head">
           <div><label>Today's sets</label><span class="hint">Enter a different weight or rep count for every set.</span></div>
-          <button id="addSet" class="small-btn add-set" type="button">＋ Add set</button>
+          <button id="addSet" class="small-btn add-set" type="button">＋ Add Set</button>
         </div>
         <div class="set-table-head"><span>SET</span><span>WEIGHT</span><span>REPS</span><span></span></div>
         <div id="setRows"></div>
         <div class="unit-row">
-          <span>Weight unit</span>
+          <span>Weight Unit</span>
           <div class="segmented"><button type="button" class="unit active" data-unit="lb">lb</button><button type="button" class="unit" data-unit="kg">kg</button></div>
         </div>
         <label for="notes">Notes <span class="optional">(optional)</span></label>
         <textarea id="notes" rows="2" placeholder="How did it feel? Any changes?"></textarea>
-        <button id="saveBtn" class="primary">Save workout</button>
+        <button id="saveBtn" class="primary">Save Workout</button>
         <p id="savedMsg" class="saved-msg" aria-live="polite"></p>
+        <div id="autoRestStatus" class="rest-status hidden" role="status" aria-live="polite">Resting · <span id="autoRestCountdown">00:45</span></div>
       </div>
     </section>
 
@@ -70,32 +71,41 @@
     </div>
 
     <section class="panel hidden page-view" id="historyPanel">
-      <div class="section-head"><h2>Workout history</h2><button class="text-btn" id="closeHistory" data-closeview>Back to workout</button></div>
+      <div class="section-head"><h2>Workout History</h2><button class="text-btn" id="closeHistory" data-closeview>Back to Workout</button></div>
       <div id="historyEntries" class="empty">No workouts logged yet.</div>
-      <button class="danger-btn" id="exportBtn">Export my data (CSV)</button>
+      <button class="danger-btn" id="exportBtn">Export My Data (CSV)</button>
     </section>
     <section class="panel hidden page-view" id="timerPanel">
-      <div class="section-head"><h2>Rest timer</h2><button class="text-btn" data-closeview>Back to workout</button></div>
-      <div class="timer-display" id="timerDisplay">00:45</div>
-      <div class="timer-controls"><button class="small-btn" id="timerStart">Start</button><button class="small-btn" id="timerPause">Pause</button><button class="small-btn" id="timerReset">Reset</button></div>
+      <div class="section-head"><h2>Rest Timer Settings</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
       <div class="timer-settings">
-        <label for="shortRest">Short rest (between sets / circuit exercises)</label><input id="shortRest" type="number" min="5" max="600" value="45">
-        <label for="longRest">Long rest (after an exercise / circuit)</label><input id="longRest" type="number" min="10" max="900" value="120">
-        <button class="primary" id="saveTimerSettings">Save timer defaults</button>
+        <label for="shortRest">Short Rest (Between Sets / Circuit Exercises)</label>
+        <input id="shortRest" type="number" min="5" max="600" value="45">
+        <label for="longRest">Long Rest (After an Exercise / Circuit)</label>
+        <input id="longRest" type="number" min="10" max="900" value="120">
+        <button class="primary" id="saveTimerSettings">Save Settings</button>
+        <button class="secondary-btn" id="restoreTimerDefaults" type="button">Restore Default Settings</button>
       </div>
-      <p class="hint">The timer starts automatically after saving an exercise. Alerts are visual only so audiobook playback is not interrupted.</p>
+      <p class="hint">The timer starts automatically after saving an exercise. Alerts are visual only so background audio is not interrupted.</p>
+      <span id="timerDisplay" class="hidden" aria-hidden="true">00:45</span>
     </section>
     <section class="panel hidden page-view" id="managePanel">
-      <div class="section-head"><h2>Exercise library</h2><button class="text-btn" data-closeview>Back to workout</button></div>
-      <label for="manageGroup">Select a muscle group</label><select id="manageGroup"></select>
-      <div class="inline"><input id="newGroup" placeholder="New muscle group"><button class="small-btn" id="addGroup">＋</button></div>
+      <div class="section-head"><h2>Exercises & Muscle Groups</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
+      <label for="manageGroup">Muscle Group</label>
+      <div class="inline">
+        <select id="manageGroup"></select>
+        <button class="small-btn" id="toggleNewGroup" type="button" aria-label="Add Muscle Group" aria-expanded="false">＋</button>
+      </div>
+      <div class="inline group-add-row hidden" id="newGroupRow">
+        <input id="newGroup" placeholder="New Muscle Group">
+        <button class="small-btn" id="addGroup" type="button">Add</button>
+      </div>
       <div class="sets-head"><strong id="manageTitle">Exercises</strong><button class="small-btn" id="manageAddExercise">＋</button></div>
       <div id="manageList"></div>
     </section>
     <section class="panel hidden page-view" id="backupPanel">
-      <div class="section-head"><h2>Backup & restore</h2><button class="text-btn" data-closeview>Back to workout</button></div>
-      <button class="primary" id="backupExport">Export full backup (JSON)</button>
-      <label for="backupFile">Restore backup</label><input id="backupFile" type="file" accept=".json,application/json">
+      <div class="section-head"><h2>Backup & Restore</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
+      <button class="primary" id="backupExport">Export Full Backup (JSON)</button>
+      <label for="backupFile">Restore Backup</label><input id="backupFile" type="file" accept=".json,application/json">
       <button class="danger-btn" id="csvExport">Export CSV</button>
     </section>
     <footer>Saved on this iPhone · No account required</footer>

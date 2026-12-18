@@ -10,3 +10,16 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .timer-display{text-align:center;font-size:48px;font-weight:800;letter-spacing:2px;margin:20px 0}.timer-controls{display:flex;gap:10px;justify-content:center}.timer-settings{margin-top:20px}.timer-done{color:var(--accent)}
 .manage-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:8px}.media-info img{width:100%;height:auto;border-radius:12px}.media-info p,.hint{font-size:12px;color:var(--muted);line-height:1.5}
 .info-btn{font-size:18px}.hidden{display:none!important}
+
+/* Navigation and focused settings-page refinements */
+.menu-item.active{background:#294254;color:#ffffff;box-shadow:inset 3px 0 0 var(--accent)}
+.group-add-row{margin-top:10px}
+.group-add-row input{flex:1;min-width:0}
+.group-add-row button{min-width:64px}
+#manageGroup{flex:1;min-width:0}
+#toggleNewGroup{flex:0 0 42px}
+#saveTimerSettings,#restoreTimerDefaults{width:100%;margin-top:12px;min-height:44px}
+.secondary-btn{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:700}
+
+.rest-status{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#172437;color:var(--text);font-size:14px;font-weight:750;text-align:center}
+.rest-status.rest-complete{border-color:var(--accent);color:var(--accent)}

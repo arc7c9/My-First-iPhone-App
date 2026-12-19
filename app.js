@@ -97,7 +97,19 @@ function submitExercise(){
  const e={id:Date.now(),date:todayKey(),group:g,exercise:x,setsData:cardio?[]:rows.map(s=>({weight:+s.weight||0,reps:+s.reps})),...(cardio?{cardioData}:{unit:data.unit||"lb"}),notes:$("notes").value.trim(),startedAt:draft.startedAt,endedAt:now,circuit};
  data.entries.push(e);delete data.drafts[k];persist();renderToday();if(!cardio)setTimer(circuit?data.settings.short:data.settings.long,true);$("savedMsg").textContent=cardio?"Cardio Session Saved.":"Workout Saved. Rest Timer Started.";fillGroupSelect($("group"),"");$("exerciseArea").classList.add("hidden");$("notes").value="";$("setRows").innerHTML="";$("cardioFields").innerHTML="";$("lastInfo").textContent="Select a muscle group to log your next workout.";
 }
-function renderToday(){const arr=data.entries.filter(e=>e.date===todayKey()).sort((a,b)=>b.id-a.id);$("sessionCount").textContent=`${arr.length} ${arr.length===1?"entry":"entries"}`;$("todayEntries").innerHTML=arr.length?arr.map(entryHTML).join(""):'<div class="empty">Nothing logged today. Your saved exercises will appear here.</div>';bindEntryActions($("todayEntries"))}
+function renderToday(){
+ const today=todayKey();
+ const todays=data.entries.filter(e=>e.date===today);
+ let arr=todays;
+ if(!arr.length&&data.entries.length){
+  const latestDate=data.entries.reduce((latest,e)=>e.date>latest?e.date:latest,"");
+  arr=data.entries.filter(e=>e.date===latestDate);
+ }
+ arr=arr.sort((a,b)=>b.id-a.id);
+ $("sessionCount").textContent=arr.length?`${arr.length} ${arr.length===1?"entry":"entries"}`:"0 entries";
+ $("todayEntries").innerHTML=arr.length?arr.map(entryHTML).join(""):'<div class="empty">No Recent Workouts Yet.</div>';
+ bindEntryActions($("todayEntries"));
+}
 function describeCardio(e){const fields=cardioFields[e.exercise]||[];return fields.filter(([k])=>e.cardioData?.[k]!==undefined&&e.cardioData[k]!==''&&e.cardioData[k]!==null).map(([k,label,unit])=>`${label}: ${e.cardioData[k]} ${unit}`).join(' · ')}
 function describeSets(e){return setsFor(e).map((s,i)=>`S${i+1}: ${s.weight||0} ${e.unit} × ${s.reps}`).join(" · ")}
 function entryHTML(e){return `<div class="entry" data-entry-id="${esc(e.id)}"><strong>${esc(e.exercise)}</strong><small>${esc(e.group)} · ${prettyDate(e.date)}<br>${esc(e.cardioData?describeCardio(e):describeSets(e))}${e.notes?"<br>"+esc(e.notes):""}</small><div class="entry-actions"><button class="text-btn" type="button" data-edit-entry="${esc(e.id)}">Edit</button><button class="text-btn danger-text" type="button" data-delete-entry="${esc(e.id)}">Delete</button></div></div>`}
@@ -137,7 +149,7 @@ $("toggleNewGroup").onclick=()=>{const row=$("newGroupRow"),opening=row.classLis
 $("addGroup").onclick=()=>{const n=$("newGroup").value.trim();if(!n)return;if(n.toLowerCase()==="other"){alert("Other Is Not A Muscle Group.");return;}if(!data.groups.includes(n))data.groups.push(n);$("newGroup").value="";persist();$("newGroupRow").classList.add("hidden");$("toggleNewGroup").setAttribute("aria-expanded","false");renderManage(n)};
 $("manageAddExercise").onclick=()=>{if(!$("manageGroup").value){alert("Select a Muscle Group First.");return;}addExerciseTo($("manageGroup").value)};
 $("manageList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=$("manageGroup").value,n=b.dataset.rename||b.dataset.hide;if(b.dataset.rename){const nn=prompt("New exercise name:",n);if(nn&&nn.trim()){data.custom[g]=[...(data.custom[g]||[]),nn.trim()];data.hidden=[...(data.hidden||[]),g+"::"+n];}}else if(b.dataset.hide){data.hidden=[...(data.hidden||[]),g+"::"+n]}persist();renderManage()};
-$("exerciseInfo").onclick=()=>{const m=mediaFor($("exercise").value);if(!m)return;$("mediaInfo").innerHTML=`<button class="media-close" type="button" aria-label="Close exercise illustration">×</button><img src="${esc(m.image)}" alt="${esc(m.name)}"><p>${esc(m.steps.join(" "))}</p>`;$("mediaInfo").classList.toggle("hidden");const close=$("mediaInfo").querySelector(".media-close");if(close)close.onclick=()=> $("mediaInfo").classList.add("hidden")};
+$("exerciseInfo").onclick=()=>{const m=mediaFor($("exercise").value);if(!m)return;$("mediaInfo").innerHTML=`<div class="media-image-wrap"><img src="${esc(m.image)}" alt="${esc(m.name)}"><button class="media-close" type="button" aria-label="Close exercise illustration">×</button></div><p>${esc(m.steps.join(" "))}</p>`;$("mediaInfo").classList.toggle("hidden");const close=$("mediaInfo").querySelector(".media-close");if(close)close.onclick=()=> $("mediaInfo").classList.add("hidden")};
 $("backupExport").onclick=()=>download("workout-log-full-backup.json",JSON.stringify(fullBackup(),null,2),"application/json");
 $("backupFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
  const raw=JSON.parse(await f.text());const restored=normalizeBackup(raw);

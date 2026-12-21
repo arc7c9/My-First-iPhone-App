@@ -15,14 +15,14 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v3.4</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v3.6</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode">☀</button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
         <button class="menu-item" data-view="timer">Rest Timer Settings</button>
         <button class="menu-item" data-view="manage">Exercises & Muscle Groups</button>
         <button class="menu-item" data-view="history">Workout History</button>
-        <button class="menu-item" data-view="backup">Backup & Restore</button>
+        <button class="menu-item" data-view="backup">Settings</button>
       </nav></div></div>
     </header>
 
@@ -126,7 +126,8 @@
       <div id="manageList"></div>
     </section>
     <section class="panel hidden page-view" id="backupPanel">
-      <div class="section-head"><h2>Backup & Restore</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
+      <div class="section-head"><h2>Settings</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
+      <h3>Body Measurements</h3><label for="profileWeight">Body Weight</label><input id="profileWeight" type="number" min="1" step="0.1" placeholder="Body weight"><label for="profileHeight">Height</label><input id="profileHeight" type="number" min="1" step="0.1" placeholder="Height"><h3>Unit Preferences</h3><label for="weightUnitPref">Weight</label><select id="weightUnitPref"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select><label for="distanceUnitPref">Distance</label><select id="distanceUnitPref"><option value="mi">Miles</option><option value="km">Kilometers</option></select><label for="heightUnitPref">Height</label><select id="heightUnitPref"><option value="in">Inches</option><option value="cm">Centimeters</option></select><label for="energyUnitPref">Energy</label><select id="energyUnitPref"><option value="Cal">Calories (Cal)</option><option value="kcal">Kilocalories (kcal)</option></select><button class="primary" id="saveProfileSettings">Save Settings</button><hr><h3>Backup & Restore</h3>
       <button class="primary" id="backupExport">Export Full Backup (JSON)</button>
       <label for="backupFile">Restore Backup</label><input id="backupFile" type="file" accept=".json,application/json">
       <button class="danger-btn" id="csvExport">Export CSV</button>

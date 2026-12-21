@@ -178,3 +178,7 @@ body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
 .workout-stat{display:grid;grid-template-columns:22px 1fr;column-gap:6px;align-items:center;padding:9px;border-radius:11px;background:var(--panel);min-width:0}
 .workout-stat-icon{grid-row:span 2;color:var(--accent);font-size:18px}.workout-stat strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.workout-stat small{font-size:10px;color:var(--muted)}
 .workout-weight-label{display:block;margin-top:10px;font-size:10px;color:var(--muted)}.workout-body-weight{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}
+
+/* v3.6: clearly highlight the next set awaiting completion */
+.set-row.current-set{outline:2px solid var(--accent);outline-offset:1px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));}
+.set-row.current-set .set-number{color:var(--accent);font-weight:850;}

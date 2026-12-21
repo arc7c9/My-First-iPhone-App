@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v3.1</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v3.2</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode">☀</button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -49,7 +49,7 @@
       </select>
 
       <div id="exerciseArea" class="hidden">
-        <label for="exercise">Exercise</label>
+        <label id="exerciseHeading" for="exercise">Select an Exercise</label>
         <div class="inline legacy-exercise-controls">
           <select id="exercise"></select>
           <button id="addExercise" class="small-btn" type="button" aria-label="Add exercise">＋</button><button id="exerciseInfo" class="small-btn info-btn hidden" type="button" aria-label="Exercise information">ⓘ</button>
@@ -58,7 +58,7 @@
 
         <div id="strengthFields">
         <div class="sets-head">
-          <div><label>Today's sets</label><span class="hint">Enter a different weight or rep count for every set.</span></div>
+          <div><label>Sets</label></div>
           <button id="addSet" class="small-btn add-set" type="button">＋ Add Set</button>
         </div>
         <div class="set-table-head"><span>SET</span><span>WEIGHT</span><span>REPS</span><span></span><span></span></div>
@@ -71,7 +71,6 @@
         <div id="cardioFields" class="cardio-fields hidden"></div>
         <label for="notes">Notes <span class="optional">(optional)</span></label>
         <textarea id="notes" rows="2" placeholder="How did it feel? Any changes?"></textarea>
-        <button id="saveBtn" class="primary">Save Workout</button>
         <p id="savedMsg" class="saved-msg" aria-live="polite"></p>
       </div>
       <div id="autoRestStatus" class="rest-status hidden" role="status" aria-live="polite">Resting · <span id="autoRestCountdown">00:45</span></div>

@@ -152,3 +152,14 @@ body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
 :root[data-theme="light"] .plan-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group{background:#edf7f2}
 
 .workout-progress{font-size:13px;font-weight:750;color:var(--muted);margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);}
+
+/* v3.2 exercise completion and picker state */
+.plan-set-progress{display:flex;flex-direction:column;gap:5px;margin-top:5px;width:100%}
+.plan-progress-count{font-size:10px;color:var(--muted);font-weight:750}
+.plan-progress-bars{display:flex;gap:4px;width:100%}
+.plan-progress-bars i{display:block;flex:1;height:5px;min-width:7px;border-radius:4px;background:#8b929c55}
+.plan-progress-bars i.done{background:#42b96b}
+.exercise-tab.exercise-complete{border-color:#42b96b;background:color-mix(in srgb,#42b96b 10%,var(--panel))}
+.builder-choice.already-added{opacity:.38;filter:grayscale(1)}
+.builder-choice.already-added .builder-choice-pick{cursor:not-allowed}
+#exerciseHeading{display:block;font-size:19px;font-weight:800;margin:12px 0 8px;color:var(--text)}

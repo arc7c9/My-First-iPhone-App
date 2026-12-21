@@ -1,6 +1,6 @@
 {
-  "name": "Workout Log Preview 0.9",
-  "short_name": "Workout Log",
+  "name": "Lift Caddy",
+  "short_name": "Lift Caddy",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1220",

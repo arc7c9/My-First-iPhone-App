@@ -1,4 +1,4 @@
-*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--muted:#9aa9bc;--text:#f4f7fb;--line:#2a394e;--accent:#72d6b2}
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#11151c;--panel:#252b35;--muted:#aeb8c5;--text:#f5f7fa;--line:#3b4654;--accent:#c6ff00;--accent-secondary:#8bc400}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
 .app{max-width:560px;margin:0 auto;padding:22px 0 28px}header,.section-head,.inline,.unit-row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin:4px 2px 22px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:800;margin:0 0 5px}h1{font-size:30px;margin:0;letter-spacing:-1px}h2{font-size:17px;margin:0}.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;width:44px;height:44px;font-size:23px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:15px}.section-head{margin-bottom:17px}.section-head span{font-size:12px;color:var(--muted)}label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:15px 0 7px}select,input,textarea{width:100%;border:1px solid var(--line);background:#0e1827;color:var(--text);border-radius:11px;padding:13px;font:inherit;font-size:16px;min-height:48px}textarea{resize:vertical}.inline select{flex:1}.small-btn{height:48px;width:48px;border-radius:11px;border:1px solid var(--line);background:#203149;color:var(--accent);font-size:24px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.grid3 input{padding:12px 8px}.unit-row{margin-top:15px;font-size:13px;color:var(--muted)}.segmented{display:flex;background:#0e1827;padding:3px;border-radius:10px}.unit{border:0;background:transparent;color:var(--muted);padding:7px 15px;border-radius:8px;font-weight:700}.unit.active{background:#2a4352;color:var(--accent)}.last-info{background:#1c2d3e;border-left:3px solid var(--accent);border-radius:8px;padding:11px 12px;margin-top:12px;color:#c5d4e2;font-size:12px;line-height:1.5}.primary{width:100%;border:0;background:var(--accent);color:#082018;border-radius:12px;padding:15px;font-size:16px;font-weight:800;margin-top:18px}.saved-msg{color:var(--accent);font-size:13px;min-height:16px;margin:9px 0 0}.empty{font-size:13px;line-height:1.5;color:var(--muted)}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0;padding-top:0}.entry strong{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:4px;line-height:1.45}.text-btn{background:none;border:0;color:var(--accent);font-size:13px}.danger-btn{width:100%;background:transparent;border:1px solid #75434b;color:#ffb1b8;padding:12px;border-radius:10px;margin-top:15px}.optional{font-weight:400}.hidden{display:none!important}footer{text-align:center;color:#65758a;font-size:11px;padding:8px}
@@ -69,21 +69,21 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 
 /* v2.6 appearance controls */
 .header-actions{display:flex;align-items:center;gap:8px}.theme-toggle{font-size:20px}
-:root[data-theme="light"]{color-scheme:light;--bg:#f2f5f9;--panel:#ffffff;--muted:#637083;--text:#182334;--line:#d8e0ea;--accent:#168765}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f5f7;--panel:#ffffff;--muted:#68717d;--text:#18202b;--line:#d9dee5;--accent:#8bc400;--accent-secondary:#c6ff00}
 :root[data-theme="light"] body{background:var(--bg);color:var(--text)}
 :root[data-theme="light"] .panel{background:var(--panel)}
 :root[data-theme="light"] select,:root[data-theme="light"] input,:root[data-theme="light"] textarea{background:#f7f9fc;color:var(--text);border-color:var(--line)}
-:root[data-theme="light"] .last-info{background:#edf5f2;color:#30483f}
+:root[data-theme="light"] .last-info{background:#f1f4e8;color:#344020}
 :root[data-theme="light"] .menu-pop{background:#fff;box-shadow:0 12px 30px #23304422}
 :root[data-theme="light"] .menu-item{color:var(--text)}
-:root[data-theme="light"] .menu-item.active{background:#e7f3ef;color:#18392f}
-:root[data-theme="light"] .rest-status{background:#edf5f2;color:#18392f}
-:root[data-theme="light"] .set-number{background:#e8eef5;color:#176b54}
+:root[data-theme="light"] .menu-item.active{background:#eff5dc;color:#26330b}
+:root[data-theme="light"] .rest-status{background:#f1f4e8;color:#26330b}
+:root[data-theme="light"] .set-number{background:#eef1e5;color:#526b00}
 :root[data-theme="light"] .complete-set{background:#eef3f7;color:#526276}
-:root[data-theme="light"] .complete-set.checked{background:#d9f4e6;color:#087443}
+:root[data-theme="light"] .complete-set.checked{background:#e8f5c7;color:#456600}
 :root[data-theme="light"] .segmented{background:#eef2f6}
-:root[data-theme="light"] .unit.active{background:#d9eee6;color:#126b50}
-:root[data-theme="light"] .small-btn{background:#edf2f7;color:#167a5a}
+:root[data-theme="light"] .unit.active{background:#edf5d4;color:#405d00}
+:root[data-theme="light"] .small-btn{background:#f0f3e7;color:#526b00}
 
 /* v2.7 workout builder and ordered exercise queue */
 .builder-launch{display:flex;flex-direction:column;gap:6px;margin:12px 0 16px}
@@ -124,7 +124,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .builder-head-actions{display:flex;align-items:center;gap:10px}
 .builder-head-actions .small-btn{width:42px;height:42px}
 .builder-actions-dock{display:none}
-.builder-panel.has-selection .builder-actions-dock{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:80;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line);box-shadow:0 -8px 28px #0002;max-width:560px;margin:0 auto}
+.builder-panel.has-selection .builder-actions-dock{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:110;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line);box-shadow:0 -8px 28px #0002;max-width:560px;margin:0 auto}
 .builder-panel.has-selection{padding-bottom:100px}
 .builder-actions-dock button{min-height:54px;font-size:13px}
 .builder-actions-dock .primary{margin:0}
@@ -148,8 +148,10 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .rest-progress{height:5px;border-radius:99px;background:var(--line);overflow:hidden}.rest-progress span{display:block;height:100%;width:100%;background:var(--accent);transition:width .8s linear}
 .rest-dock-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.rest-dock-actions button{border:0;border-radius:12px;background:var(--bg);color:var(--text);min-height:44px;font-weight:750;font-size:14px}.rest-dock-actions button:last-child{color:var(--accent);background:transparent}
 .legacy-exercise-controls{display:none!important}
-body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
-:root[data-theme="light"] .plan-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group{background:#edf7f2}
+body:has(.rest-dock:not(.hidden)){padding-bottom:205px}
+body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection .builder-actions-dock{bottom:190px}
+body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:290px}
+:root[data-theme="light"] .plan-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group{background:#f1f6e4}
 
 .workout-progress{font-size:13px;font-weight:750;color:var(--muted);margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);}
 
@@ -158,7 +160,7 @@ body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
 .plan-progress-count{font-size:10px;color:var(--muted);font-weight:750}
 .plan-progress-bars{display:flex;gap:4px;width:100%}
 .plan-progress-bars i{display:block;flex:0 0 28px;width:28px;height:5px;min-width:28px;border-radius:4px;background:#8b929c55}
-.plan-progress-bars i.done{background:#42b96b}
+.plan-progress-bars i.done{background:var(--accent-secondary)}
 .exercise-tab.exercise-complete{border-color:#42b96b;background:color-mix(in srgb,#42b96b 10%,var(--panel))}
 .builder-choice.already-added{opacity:.38;filter:grayscale(1)}
 .builder-choice.already-added .builder-choice-pick{cursor:not-allowed}
@@ -173,7 +175,7 @@ body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
 .workout-name-caption{font-size:9px;letter-spacing:1.2px;color:var(--muted);font-weight:800}
 .workout-progress-label{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:13px;margin-bottom:7px}
 .workout-progress-track{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
-.workout-progress-track span{display:block;height:100%;width:0;background:#42b96b;border-radius:inherit;transition:width .25s ease}
+.workout-progress-track span{display:block;height:100%;width:0;background:var(--accent-secondary);border-radius:inherit;transition:width .25s ease}
 .workout-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .workout-stat{display:grid;grid-template-columns:22px 1fr;column-gap:6px;align-items:center;padding:9px;border-radius:11px;background:var(--panel);min-width:0}
 .workout-stat-icon{grid-row:span 2;color:var(--accent);font-size:18px}.workout-stat strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.workout-stat small{font-size:10px;color:var(--muted)}
@@ -182,3 +184,7 @@ body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
 /* v3.6: clearly highlight the next set awaiting completion */
 .set-row.current-set{outline:2px solid var(--accent);outline-offset:1px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));}
 .set-row.current-set .set-number{color:var(--accent);font-weight:850;}
+
+/* v3.8: retain the previous-entry panel so first-time exercise suggestions are visible. */
+
+.workout-stat-icon{display:flex;align-items:center;justify-content:center;color:var(--muted)}.workout-stat-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sun-icon{color:#fff}

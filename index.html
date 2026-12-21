@@ -3,26 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101827">
+  <meta name="theme-color" content="#11151c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Workout Log">
   <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <title>Workout Log</title>
 </head>
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v3.6</p></div>
-      <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode">☀</button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.2</p></div>
+      <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
-        <button class="menu-item" data-view="timer">Rest Timer Settings</button>
+        
         <button class="menu-item" data-view="manage">Exercises & Muscle Groups</button>
         <button class="menu-item" data-view="history">Workout History</button>
         <button class="menu-item" data-view="backup">Settings</button>
+        <button class="menu-item" data-view="data">Backup &amp; Restore</button>
       </nav></div></div>
     </header>
 
@@ -45,10 +46,9 @@
           <div class="workout-stats-grid">
             <div class="workout-stat"><span class="workout-stat-icon">◷</span><strong id="workoutDuration">0 min</strong><small>Duration</small></div>
             <div class="workout-stat"><span class="workout-stat-icon">♨</span><strong id="workoutCalories">— kcal</strong><small>Est. calories</small></div>
-            <div class="workout-stat"><span class="workout-stat-icon">▤</span><strong id="workoutVolume">0 lb</strong><small>Total volume</small></div>
-            <div class="workout-stat"><span class="workout-stat-icon">☷</span><strong id="workoutExerciseCount">0</strong><small>Exercises</small></div>
+            <div class="workout-stat"><span class="workout-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></span><strong id="workoutVolume">0 lb</strong><small>Total volume</small></div>
+            <div class="workout-stat"><span class="workout-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg></span><strong id="workoutExerciseCount">0</strong><small>Exercises</small></div>
           </div>
-          <label class="workout-weight-label" for="workoutBodyWeight">Body weight for calorie estimate <span id="workoutWeightUnit">lb</span></label><input id="workoutBodyWeight" class="workout-body-weight" type="number" min="1" step="0.5" inputmode="decimal" placeholder="Enter body weight" />
         </div><div id="activeExerciseTabs" class="active-exercise-tabs"></div></div>
       <label for="group" class="hidden">Muscle Group</label>
       <select id="group" class="hidden">
@@ -98,19 +98,6 @@
       <div id="historyEntries" class="empty">No workouts logged yet.</div>
       <button class="danger-btn" id="exportBtn">Export My Data (CSV)</button>
     </section>
-    <section class="panel hidden page-view" id="timerPanel">
-      <div class="section-head"><h2>Rest Timer Settings</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
-      <div class="timer-settings">
-        <label for="shortRest">Short Rest (Between Sets / Circuit Exercises)</label>
-        <input id="shortRest" type="number" min="5" max="600" value="45">
-        <label for="longRest">Long Rest (After an Exercise / Circuit)</label>
-        <input id="longRest" type="number" min="10" max="900" value="120">
-        <button class="primary" id="saveTimerSettings">Save Settings</button>
-        <button class="secondary-btn" id="restoreTimerDefaults" type="button">Restore Default Settings</button>
-      </div>
-      <p class="hint">The timer starts automatically after saving an exercise. Alerts are visual only so background audio is not interrupted.</p>
-      <span id="timerDisplay" class="hidden" aria-hidden="true">00:45</span>
-    </section>
     <section class="panel hidden page-view" id="managePanel">
       <div class="section-head"><h2>Exercises & Muscle Groups</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
       <label for="manageGroup">Muscle Group</label>
@@ -127,7 +114,15 @@
     </section>
     <section class="panel hidden page-view" id="backupPanel">
       <div class="section-head"><h2>Settings</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
-      <h3>Body Measurements</h3><label for="profileWeight">Body Weight</label><input id="profileWeight" type="number" min="1" step="0.1" placeholder="Body weight"><label for="profileHeight">Height</label><input id="profileHeight" type="number" min="1" step="0.1" placeholder="Height"><h3>Unit Preferences</h3><label for="weightUnitPref">Weight</label><select id="weightUnitPref"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select><label for="distanceUnitPref">Distance</label><select id="distanceUnitPref"><option value="mi">Miles</option><option value="km">Kilometers</option></select><label for="heightUnitPref">Height</label><select id="heightUnitPref"><option value="in">Inches</option><option value="cm">Centimeters</option></select><label for="energyUnitPref">Energy</label><select id="energyUnitPref"><option value="Cal">Calories (Cal)</option><option value="kcal">Kilocalories (kcal)</option></select><button class="primary" id="saveProfileSettings">Save Settings</button><hr><h3>Backup & Restore</h3>
+      <h3>Body Measurements</h3><label for="profileWeight">Body Weight</label><input id="profileWeight" type="number" min="1" step="0.1" placeholder="Body weight"><label for="profileHeight">Height</label><input id="profileHeight" type="number" min="1" step="0.1" placeholder="Height"><h3>Unit Preferences</h3><label for="weightUnitPref">Weight</label><select id="weightUnitPref"><option value="lb">Pounds (lb)</option><option value="kg">Kilograms (kg)</option></select><label for="distanceUnitPref">Distance</label><select id="distanceUnitPref"><option value="mi">Miles</option><option value="km">Kilometers</option></select><label for="heightUnitPref">Height</label><select id="heightUnitPref"><option value="in">Inches</option><option value="cm">Centimeters</option></select><label for="energyUnitPref">Energy</label><select id="energyUnitPref"><option value="Cal">Calories (Cal)</option><option value="kcal">Kilocalories (kcal)</option></select><button class="primary" id="saveProfileSettings">Save Settings</button><hr><h3>Rest Timer Settings</h3>
+      <label for="shortRest">Short Rest (Between Sets / Circuit Exercises)</label><input id="shortRest" type="number" min="5" max="600" value="45">
+      <label for="longRest">Long Rest (After an Exercise / Circuit)</label><input id="longRest" type="number" min="10" max="900" value="120">
+      <button class="secondary-btn" id="saveTimerSettings" type="button">Save Timer Settings</button>
+      <button class="secondary-btn" id="restoreTimerDefaults" type="button">Restore Default Timer Settings</button>
+    </section>
+    <section class="panel hidden page-view" id="dataPanel">
+      <div class="section-head"><h2>Backup &amp; Restore</h2><button class="text-btn" data-closeview>Back to Workout</button></div>
+      <p class="hint">Export a full backup before replacing app files or moving devices.</p>
       <button class="primary" id="backupExport">Export Full Backup (JSON)</button>
       <label for="backupFile">Restore Backup</label><input id="backupFile" type="file" accept=".json,application/json">
       <button class="danger-btn" id="csvExport">Export CSV</button>

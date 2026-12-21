@@ -196,3 +196,6 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:29
 .duration-icon{font-size:26px!important;line-height:1}
 .queue-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media(max-width:520px){.queue-actions{gap:6px}.queue-actions button{padding:8px 10px;font-size:12px}}
+
+/* Completion actions replace the NEXT label when the workout queue is complete. */
+.rest-complete-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;min-width:0}.rest-complete-actions button{font-size:12px;padding:9px 11px;white-space:nowrap}

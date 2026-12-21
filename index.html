@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.8</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.10</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -124,7 +124,7 @@
     </section>
     <footer>Saved on this iPhone · No account required</footer>
   </main>
-  <aside id="restDock" class="rest-dock hidden" aria-live="polite"><div class="rest-dock-top"><span>REST</span><span id="restNextLabel">NEXT</span></div><div class="rest-dock-main"><strong id="restDockTime">00:45</strong><div class="rest-next"><b id="restNextExercise">Next Exercise</b><small id="restNextSet"></small></div></div><div class="rest-progress"><span id="restProgressFill"></span></div><div class="rest-dock-actions"><button id="restMinus" type="button">−15s</button><button id="restPlus" type="button">+15s</button><button id="restSkip" type="button">Skip</button></div></aside>
+  <aside id="restDock" class="rest-dock hidden" aria-live="polite"><div class="rest-dock-top"><span>REST</span><span id="restNextLabel">NEXT</span></div><div class="rest-dock-main"><strong id="restDockTime">00:45</strong><div id="restNextInfo" class="rest-next"><b id="restNextExercise">Next Exercise</b><small id="restNextSet"></small></div><div id="restCompleteActions" class="rest-complete-actions hidden"><button id="restAddWorkout" class="secondary-btn" type="button">＋ Add To Workout</button><button id="restFinishWorkout" class="finish-workout-btn" type="button">Finish Workout</button></div></div><div class="rest-progress"><span id="restProgressFill"></span></div><div class="rest-dock-actions"><button id="restMinus" type="button">−15s</button><button id="restPlus" type="button">+15s</button><button id="restSkip" type="button">Skip</button></div></aside>
   <script src="app.js"></script>
 </body>
 </html>

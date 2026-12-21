@@ -162,7 +162,7 @@ function renderManage(selected){const keep=selected!==undefined?selected:$("mana
 function addExerciseTo(g){const n=prompt("Exercise name:");if(!n||!n.trim())return;data.custom[g]=[...(data.custom[g]||[]),n.trim()];persist();renderManage();if(g===$("group").value)populateExercises(n.trim())}
 $("openBuilder").onclick=openBuilder;$("closeBuilder").onclick=()=>$("builderPanel").classList.add("hidden");$("builderSearch").addEventListener("input",renderBuilder);
 $("addAsSelected").onclick=()=>addPlan(builderSelected.length===1?"single":builderSelected.length===2?"superset":"circuit");
-$("addAsGroup").onclick=()=>addPlan("single");$("clearWorkoutPlan").onclick=clearPlan;$("finishWorkout").onclick=finishWorkout;$("manageFromBuilder").onclick=()=>{ $("builderPanel").classList.add("hidden");showView("manage");};
+$("addAsGroup").onclick=()=>addPlan("single");$("finishWorkout").onclick=finishWorkout;$("manageFromBuilder").onclick=()=>{ $("builderPanel").classList.add("hidden");showView("manage");};
 $("group").onchange=()=>{$("exerciseArea").classList.remove("hidden");populateExercises()};
 $("exercise").onchange=updateExercise;
 $("addExercise").onclick=()=>{if(!$("group").value){alert("Select a Muscle Group First.");return;}addExerciseTo($("group").value)};

@@ -188,3 +188,7 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:29
 /* v3.8: retain the previous-entry panel so first-time exercise suggestions are visible. */
 
 .workout-stat-icon{display:flex;align-items:center;justify-content:center;color:var(--muted)}.workout-stat-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sun-icon{color:#fff}
+
+/* v4.4 compact preference toggles and monochrome dashboard flame */
+.pref-select-hidden{display:none!important}.setting-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;color:var(--text);font-size:14px}.setting-toggle-row .segmented{flex:0 0 auto}.pref-toggle{min-width:48px;border:0;border-radius:8px;padding:8px 12px;background:transparent;color:var(--muted);font-weight:750}.pref-toggle.active{background:var(--accent);color:#11151c}.settings-divider{height:1px;background:var(--line);margin:18px 0}.workout-stat-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sun-icon{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+:root[data-theme="light"] .pref-toggle.active{color:#11151c}

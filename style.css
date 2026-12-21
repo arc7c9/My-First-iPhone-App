@@ -119,3 +119,34 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .favorite-toggle{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:25px;line-height:1}
 .favorite-toggle.is-favorite{color:#c28a43}
 :root[data-theme="light"] .builder-tab.active{color:#fff}
+
+/* v2.9 persistent workout-builder actions and grouped exercise queue */
+.builder-head-actions{display:flex;align-items:center;gap:10px}
+.builder-head-actions .small-btn{width:42px;height:42px}
+.builder-actions-dock{display:none}
+.builder-panel.has-selection .builder-actions-dock{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:80;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line);box-shadow:0 -8px 28px #0002;max-width:560px;margin:0 auto}
+.builder-panel.has-selection{padding-bottom:100px}
+.builder-actions-dock button{min-height:54px;font-size:13px}
+.builder-actions-dock .primary{margin:0}
+.active-workout .section-head{align-items:center}
+.finish-workout-btn{border:0;border-radius:999px;padding:11px 16px;background:#d85c5c;color:white;font-size:13px;font-weight:800;white-space:nowrap}
+.active-exercise-tabs{display:flex;flex-direction:column;gap:12px;overflow:visible}
+.plan-group{padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.plan-group.linked-group{border:2px solid color-mix(in srgb,var(--accent) 65%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.plan-group-label{display:flex;align-items:center;gap:8px;padding:2px 4px 9px;font-size:12px;font-weight:850;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.plan-group-label span{font-size:19px}
+.plan-group-items{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.plan-tab-wrap{position:relative;display:flex;align-items:stretch;flex:0 0 auto}
+.plan-tab-wrap .exercise-tab{padding-right:26px}
+.remove-plan-item{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:color-mix(in srgb,var(--muted) 18%,transparent);color:var(--muted);font-size:17px;line-height:1;padding:0}
+.exercise-tab{min-height:58px}
+.rest-dock{position:fixed;left:0;right:0;bottom:0;z-index:100;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--panel) 95%,transparent);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 34px #0003;max-width:560px;margin:0 auto}
+.rest-dock-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.08em}
+.rest-dock-main{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0 10px}
+.rest-dock-main strong{font-size:42px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.rest-next{text-align:right;min-width:0}.rest-next b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rest-next small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.rest-progress{height:5px;border-radius:99px;background:var(--line);overflow:hidden}.rest-progress span{display:block;height:100%;width:100%;background:var(--accent);transition:width .8s linear}
+.rest-dock-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.rest-dock-actions button{border:0;border-radius:12px;background:var(--bg);color:var(--text);min-height:44px;font-weight:750;font-size:14px}.rest-dock-actions button:last-child{color:var(--accent);background:transparent}
+.legacy-exercise-controls{display:none!important}
+body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
+:root[data-theme="light"] .plan-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group{background:#edf7f2}

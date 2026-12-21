@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v2.9</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v3.0</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode">☀</button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -39,7 +39,7 @@
         <div class="builder-actions builder-actions-dock"><button id="addAsSelected" class="primary" type="button" disabled>Add Exercise (0)</button><button id="addAsGroup" class="secondary-btn" type="button" disabled>Add Exercises (0)</button></div>
         <p class="hint">One selection adds an exercise. Two can become a superset. Three or more can become a circuit. Selection order is preserved.</p>
       </section>
-      <div id="activeWorkout" class="active-workout hidden"><div class="section-head"><div><h3>Workout Queue</h3><p id="planDescription" class="hint"></p></div><button id="finishWorkout" class="finish-workout-btn" type="button">Finish Workout</button></div><div id="activeExerciseTabs" class="active-exercise-tabs"></div></div>
+      <div id="activeWorkout" class="active-workout hidden"><div class="section-head"><div><h3>Workout Queue</h3><p id="planDescription" class="hint"></p></div><button id="finishWorkout" class="finish-workout-btn" type="button">Finish Workout</button></div><div id="workoutProgress" class="workout-progress">0/0 sets complete</div><div id="activeExerciseTabs" class="active-exercise-tabs"></div></div>
       <label for="group" class="hidden">Muscle Group</label>
       <select id="group" class="hidden">
         <option value="">Select a muscle group</option>

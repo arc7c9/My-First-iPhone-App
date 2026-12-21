@@ -150,3 +150,5 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .legacy-exercise-controls{display:none!important}
 body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
 :root[data-theme="light"] .plan-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group{background:#edf7f2}
+
+.workout-progress{font-size:13px;font-weight:750;color:var(--muted);margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);}

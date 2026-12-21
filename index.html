@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v2.7</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Workout Log</h1><p class="version-label">Preview v2.8</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode">☀</button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -32,15 +32,16 @@
       <div class="builder-launch"><button id="openBuilder" class="secondary-btn" type="button">＋ Build Workout</button><span class="hint">Select exercises in the order you want to perform them.</span></div>
       <section id="builderPanel" class="builder-panel hidden">
         <div class="section-head"><h3>Choose Exercises</h3><button id="closeBuilder" class="text-btn" type="button">Cancel</button></div>
-        <label for="builderGroup">Muscle Group</label><select id="builderGroup"></select>
+        <input id="builderSearch" class="builder-search" type="search" placeholder="Search exercises" autocomplete="off" aria-label="Search exercises">
+        <div id="builderTabs" class="builder-tabs" role="tablist" aria-label="Filter by muscle group"></div>
         <div id="builderChoices" class="builder-choices"></div>
         <div id="builderSelection" class="builder-selection"></div>
         <div class="builder-actions"><button id="addAsSelected" class="primary" type="button" disabled>Add Exercise (0)</button><button id="addAsGroup" class="secondary-btn" type="button" disabled>Add Exercises (0)</button></div>
         <p class="hint">One selection adds an exercise. Two can become a superset. Three or more can become a circuit. Selection order is preserved.</p>
       </section>
       <div id="activeWorkout" class="active-workout hidden"><div class="section-head"><h3>Workout Queue</h3><button id="clearWorkoutPlan" class="text-btn" type="button">Clear</button></div><div id="activeExerciseTabs" class="active-exercise-tabs"></div><p id="planDescription" class="hint"></p></div>
-      <label for="group">Muscle Group</label>
-      <select id="group">
+      <label for="group" class="hidden">Muscle Group</label>
+      <select id="group" class="hidden">
         <option value="">Select a muscle group</option>
         <option>Chest</option><option>Back</option><option>Shoulders</option>
         <option>Biceps</option><option>Triceps</option><option>Legs</option>

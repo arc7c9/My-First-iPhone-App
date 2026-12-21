@@ -157,9 +157,24 @@ body:has(.rest-dock:not(.hidden)){padding-bottom:190px}
 .plan-set-progress{display:flex;flex-direction:column;gap:5px;margin-top:5px;width:100%}
 .plan-progress-count{font-size:10px;color:var(--muted);font-weight:750}
 .plan-progress-bars{display:flex;gap:4px;width:100%}
-.plan-progress-bars i{display:block;flex:1;height:5px;min-width:7px;border-radius:4px;background:#8b929c55}
+.plan-progress-bars i{display:block;flex:0 0 28px;width:28px;height:5px;min-width:28px;border-radius:4px;background:#8b929c55}
 .plan-progress-bars i.done{background:#42b96b}
 .exercise-tab.exercise-complete{border-color:#42b96b;background:color-mix(in srgb,#42b96b 10%,var(--panel))}
 .builder-choice.already-added{opacity:.38;filter:grayscale(1)}
 .builder-choice.already-added .builder-choice-pick{cursor:not-allowed}
 #exerciseHeading{display:block;font-size:19px;font-weight:800;margin:12px 0 8px;color:var(--text)}
+
+
+
+/* v3.5 workout-wide dashboard */
+.workout-dashboard{margin:10px 0 14px;padding:12px;border-radius:15px;background:var(--bg);border:1px solid var(--line)}
+.workout-name-row{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.workout-name-input{width:100%;border:0;background:transparent;color:var(--text);font-size:20px;font-weight:850;padding:2px 0;outline:none}
+.workout-name-caption{font-size:9px;letter-spacing:1.2px;color:var(--muted);font-weight:800}
+.workout-progress-label{display:flex;justify-content:space-between;align-items:center;color:var(--text);font-size:13px;margin-bottom:7px}
+.workout-progress-track{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+.workout-progress-track span{display:block;height:100%;width:0;background:#42b96b;border-radius:inherit;transition:width .25s ease}
+.workout-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.workout-stat{display:grid;grid-template-columns:22px 1fr;column-gap:6px;align-items:center;padding:9px;border-radius:11px;background:var(--panel);min-width:0}
+.workout-stat-icon{grid-row:span 2;color:var(--accent);font-size:18px}.workout-stat strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.workout-stat small{font-size:10px;color:var(--muted)}
+.workout-weight-label{display:block;margin-top:10px;font-size:10px;color:var(--muted)}.workout-body-weight{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text)}

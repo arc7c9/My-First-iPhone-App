@@ -132,7 +132,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .finish-workout-btn{border:0;border-radius:999px;padding:11px 16px;background:#d85c5c;color:white;font-size:13px;font-weight:800;white-space:nowrap}
 .active-exercise-tabs{display:flex;flex-direction:column;gap:12px;overflow:visible}
 .plan-group{padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
-.plan-group.linked-group{border:2px solid color-mix(in srgb,var(--accent) 65%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
+.plan-group.linked-group{border:1px solid var(--line);background:var(--bg)}.plan-group.linked-group.current-group{border:2px solid color-mix(in srgb,var(--accent) 65%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--panel))}
 .plan-group-label{display:flex;align-items:center;gap:8px;padding:2px 4px 9px;font-size:12px;font-weight:850;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
 .plan-group-label span{font-size:19px}
 .plan-group-items{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
@@ -151,7 +151,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 body:has(.rest-dock:not(.hidden)){padding-bottom:205px}
 body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection .builder-actions-dock{bottom:190px}
 body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:290px}
-:root[data-theme="light"] .plan-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group{background:#f1f6e4}
+:root[data-theme="light"] .plan-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group{background:#f7f9fc}:root[data-theme="light"] .plan-group.linked-group.current-group{background:#f1f6e4}
 
 .workout-progress{font-size:13px;font-weight:750;color:var(--muted);margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);}
 
@@ -161,7 +161,7 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:29
 .plan-progress-bars{display:flex;gap:4px;width:100%}
 .plan-progress-bars i{display:block;flex:0 0 28px;width:28px;height:5px;min-width:28px;border-radius:4px;background:#8b929c55}
 .plan-progress-bars i.done{background:var(--accent-secondary)}
-.exercise-tab.exercise-complete{border-color:#42b96b;background:color-mix(in srgb,#42b96b 10%,var(--panel))}
+.exercise-tab.exercise-complete{border-color:var(--line);background:color-mix(in srgb,var(--muted) 10%,var(--panel));color:var(--muted);opacity:.68}.exercise-tab.exercise-complete small,.exercise-tab.exercise-complete .plan-progress-count{color:var(--muted)}
 .builder-choice.already-added{opacity:.38;filter:grayscale(1)}
 .builder-choice.already-added .builder-choice-pick{cursor:not-allowed}
 #exerciseHeading{display:block;font-size:19px;font-weight:800;margin:12px 0 8px;color:var(--text)}

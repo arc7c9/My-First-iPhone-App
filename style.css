@@ -310,3 +310,21 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 @keyframes exercise-arrive{0%{opacity:.35;transform:translateY(7px)}55%{opacity:1;transform:translateY(0);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 65%,transparent)}100%{text-shadow:none}}
 @keyframes exercise-panel-arrive{0%{background:color-mix(in srgb,var(--accent) 13%,transparent)}100%{background:transparent}}
 @media(prefers-reduced-motion:reduce){.exercise-heading-row.auto-nav-transition #exerciseHeading,#exerciseArea.auto-nav-transition{animation:none}}
+
+/* v4.32: saved-routine builder is a standalone planning surface, not a dated workout log card. */
+#workoutPanel.routine-builder-mode > .panel{
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:0;
+  margin:0;
+  box-shadow:none;
+}
+
+/* v4.33: show the saved-routine queue separately from the current picker selection. */
+.builder-current-list,.builder-pending-list{margin:0 0 10px;padding:10px 12px;border:1px solid var(--border,#3a414c);border-radius:12px;background:var(--card,#252b35)}
+.builder-current-list ol,.builder-pending-list ol{margin:7px 0 0;padding-left:22px}
+.builder-current-list li,.builder-pending-list li{padding:3px 0}
+.builder-current-list small,.builder-pending-list small{opacity:.7;margin-left:5px}
+.builder-choice.already-added{opacity:.48;background:var(--card,#252b35)}
+.builder-choice.already-added .builder-choice-pick{cursor:not-allowed}

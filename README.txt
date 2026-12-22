@@ -60,3 +60,19 @@ v4.31 WORKOUT ACTIONS AND NAVIGATION
 - Automatic exercise changes briefly animate the exercise panel/title to signal the transition.
 - The current incomplete set is scrolled into view after set rows render, including after automatic navigation.
 - Honors reduced-motion preferences.
+
+
+v4.32 — Exercise library and saved-routine builder
+- Connected the packaged exercises.json library to the exercise picker: 120 built-in exercises across 9 categories.
+- Built-in categories now appear even for existing installations with an older saved group list.
+- Preserved the existing local-storage key and existing custom exercises, favorites, hidden exercises, routines, and workout history.
+- Saved-routine building no longer appears inside the dated "Log a Workout" card; it uses a standalone planning surface.
+- Updated the service-worker cache version to v4.32.
+
+
+v4.33 — Saved routine builder feedback
+- The routine builder now displays the exercises already added to the routine, in their saved order.
+- Exercises already in the routine are greyed out and disabled in the picker to prevent duplicates.
+- Newly checked exercises remain listed separately as the pending selection until added.
+- Workout builder behavior remains unchanged.
+- Updated the service-worker cache version to v4.33.

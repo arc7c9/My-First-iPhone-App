@@ -2,15 +2,7 @@
 const $=id=>document.getElementById(id);
 const KEY="workout-log-v1", V3KEY="workout-log-v3";
 const BACKUP_SCHEMA="workout-log-full-backup", BACKUP_VERSION=1;
-const defaults={
- Chest:["Bench Press","Incline Dumbbell Press","Chest Fly","Push-ups"],
- Back:["Lat Pulldown","Seated Cable Row","Dumbbell Row","Pull-ups"],
- Shoulders:["Shoulder Press","Lateral Raise","Rear Delt Fly","Reverse Dumbbell Fly"],
- Biceps:["Dumbbell Curl","Hammer Curl","Preacher Curl"],
- Triceps:["Triceps Pushdown","Overhead Triceps Extension","Close-Grip Bench Press"],
- Legs:["Squat","Leg Press","Romanian Deadlift","Leg Curl","Calf Raise"],
- Abs:["Crunch","Plank","Leg Raise"],Cardio:["Treadmill","Bike","Elliptical","Stair Stepper","Rower"]
-};
+const defaults={"Chest":["Bench Press","Incline Dumbbell Press","Chest Fly","Push-ups","Flat Dumbbell Press","Incline Barbell Bench Press","Decline Bench Press","Machine Chest Press","Smith Machine Bench Press","Cable Chest Fly","Pec Deck","Dumbbell Pullover","Chest Dip"],"Back":["Lat Pulldown","Seated Cable Row","Dumbbell Row","Pull-ups","Barbell Row","Pendlay Row","T-Bar Row","Chest-Supported Row","Single-Arm Cable Row","Straight-Arm Pulldown","Close-Grip Lat Pulldown","Assisted Pull-up","Chin-up","Conventional Deadlift","Sumo Deadlift","Back Extension"],"Shoulders":["Shoulder Press","Lateral Raise","Rear Delt Fly","Reverse Dumbbell Fly","Arnold Press","Seated Dumbbell Shoulder Press","Machine Shoulder Press","Front Raise","Cable Lateral Raise","Face Pull","Upright Cable Row","Machine Reverse Fly","Landmine Press"],"Biceps":["Dumbbell Curl","Hammer Curl","Preacher Curl","Barbell Curl","EZ-Bar Curl","Incline Dumbbell Curl","Concentration Curl","Cable Curl","Spider Curl","Reverse Curl","Zottman Curl"],"Triceps":["Triceps Pushdown","Overhead Triceps Extension","Close-Grip Bench Press","Skull Crusher","Dumbbell Overhead Extension","Cable Overhead Extension","Single-Arm Triceps Pushdown","Reverse-Grip Pushdown","Bench Dip"],"Legs":["Squat","Leg Press","Romanian Deadlift","Leg Curl","Calf Raise","Front Squat","Goblet Squat","Bulgarian Split Squat","Walking Lunge","Reverse Lunge","Step-up","Hack Squat","Leg Extension","Seated Leg Curl","Hip Thrust","Glute Bridge","Good Morning","Standing Calf Raise","Seated Calf Raise","Hip Abduction Machine","Hip Adduction Machine"],"Abs":["Crunch","Plank","Leg Raise","Cable Crunch","Bicycle Crunch","Reverse Crunch","Hanging Knee Raise","Hanging Leg Raise","Ab Wheel Rollout","Dead Bug","Bird Dog","Russian Twist","Side Plank","Pallof Press"],"Cardio":["Treadmill","Bike","Elliptical","Stair Stepper","Rower","Outdoor Run","Walking","Incline Treadmill Walk","Spin Bike","Outdoor Cycling","Swimming","Ski Erg","Jump Rope","HIIT","Stair Climber"],"Other":["Other","Farmer's Carry","Suitcase Carry","Kettlebell Swing","Sled Push","Sled Pull","Battle Ropes","Turkish Get-Up"]};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const todayKey=()=>new Date().toLocaleDateString("en-CA");
@@ -30,7 +22,7 @@ function load(){
   }
  }catch(e){}
  d.entries=(Array.isArray(d.entries)?d.entries:[]).filter(e=>e&&typeof e==="object").map((e,i)=>({...e,exercise:e.exercise||e.name||"",date:e.date?String(e.date):todayKey(),id:e.id??(Date.now()+i),setsData:Array.isArray(e.setsData)?e.setsData:(Array.isArray(e.sets)?e.sets:undefined)})).filter(e=>e.group&&e.exercise);
- d.groups=(Array.isArray(d.groups)?d.groups:Object.keys(defaults)).filter(g=>g!=="Other"); if(d.custom&&Object.prototype.hasOwnProperty.call(d.custom,"Other"))delete d.custom.Other;
+ d.groups=[...new Set([...Object.keys(defaults),...(Array.isArray(d.groups)?d.groups:[])])];
  return d;
 }
 const STOCK_ROUTINES=[["Full Body A",["Chest|Bench Press","Back|Lat Pulldown","Legs|Goblet Squat","Shoulders|Shoulder Press","Biceps|Dumbbell Curl","Triceps|Triceps Pushdown","Abs|Plank"]],["Full Body B",["Legs|Romanian Deadlift","Chest|Incline Dumbbell Press","Back|Seated Cable Row","Legs|Leg Press","Shoulders|Lateral Raise","Abs|Crunch"]],["Upper Body A",["Chest|Bench Press","Back|Barbell Row","Shoulders|Shoulder Press","Back|Lat Pulldown","Biceps|EZ-Bar Curl","Triceps|Triceps Pushdown"]],["Upper Body B",["Chest|Incline Dumbbell Press","Back|Chest-Supported Row","Chest|Cable Chest Fly","Shoulders|Face Pull","Biceps|Hammer Curl","Triceps|Skull Crusher"]],["Lower Body A",["Legs|Squat","Legs|Romanian Deadlift","Legs|Leg Press","Legs|Leg Curl","Legs|Calf Raise","Abs|Plank"]],["Lower Body B",["Legs|Front Squat","Legs|Hip Thrust","Legs|Bulgarian Split Squat","Legs|Leg Extension","Legs|Seated Leg Curl","Legs|Seated Calf Raise"]],["Push",["Chest|Bench Press","Chest|Incline Dumbbell Press","Shoulders|Shoulder Press","Shoulders|Lateral Raise","Triceps|Triceps Pushdown","Triceps|Overhead Triceps Extension"]],["Pull",["Back|Lat Pulldown","Back|Seated Cable Row","Back|Straight-Arm Pulldown","Shoulders|Face Pull","Biceps|EZ-Bar Curl","Biceps|Hammer Curl"]],["Leg Day",["Legs|Squat","Legs|Romanian Deadlift","Legs|Leg Press","Legs|Leg Curl","Legs|Leg Extension","Legs|Calf Raise"]],["Chest & Triceps",["Chest|Bench Press","Chest|Incline Dumbbell Press","Chest|Pec Deck","Chest|Cable Chest Fly","Triceps|Skull Crusher","Triceps|Triceps Pushdown"]],["Back & Biceps",["Back|Lat Pulldown","Back|Barbell Row","Back|Seated Cable Row","Back|Face Pull","Biceps|Barbell Curl","Biceps|Incline Dumbbell Curl"]],["Shoulders & Abs",["Shoulders|Shoulder Press","Shoulders|Lateral Raise","Shoulders|Rear Delt Fly","Shoulders|Face Pull","Abs|Cable Crunch","Abs|Hanging Knee Raise"]],["Dumbbell Full Body",["Legs|Goblet Squat","Chest|Flat Dumbbell Press","Back|Dumbbell Row","Legs|Romanian Deadlift","Shoulders|Arnold Press","Biceps|Hammer Curl","Triceps|Dumbbell Overhead Extension"]],["Beginner Full Body",["Legs|Leg Press","Chest|Machine Chest Press","Back|Lat Pulldown","Legs|Leg Curl","Shoulders|Shoulder Press","Abs|Dead Bug"]],["Core & Conditioning",["Abs|Plank","Abs|Dead Bug","Abs|Russian Twist","Cardio|Rower","Cardio|Bike","Cardio|Treadmill"]]];
@@ -52,13 +44,13 @@ function normalizeBackup(raw){
   return {...e,id:e.id??(Date.now()+i),date:e.date||todayKey(),group:String(e.group),exercise:String(e.exercise),
    setsData:sets.map(s=>({weight:s.weight??0,reps:s.reps??10})),unit:e.unit||raw.unit||"lb",notes:e.notes||""};
  });
- const custom={};Object.entries(raw.custom&&typeof raw.custom==="object"?raw.custom:{}).forEach(([g,list])=>{if(g!=="Other"&&Array.isArray(list))custom[g]=[...new Set(list.map(String).map(x=>x.trim()).filter(Boolean))]});
- const groups=[...new Set([...(Array.isArray(raw.groups)?raw.groups.map(String):Object.keys(defaults)),...Object.keys(custom)])].filter(g=>g!=="Other");
+ const custom={};Object.entries(raw.custom&&typeof raw.custom==="object"?raw.custom:{}).forEach(([g,list])=>{if(Array.isArray(list))custom[g]=[...new Set(list.map(String).map(x=>x.trim()).filter(Boolean))]});
+ const groups=[...new Set([...Object.keys(defaults),...(Array.isArray(raw.groups)?raw.groups.map(String):[]),...Object.keys(custom)])];
  return {entries:cleanEntries,custom,groups,unit:raw.unit==="kg"?"kg":"lb",
   drafts:raw.drafts&&typeof raw.drafts==="object"?raw.drafts:{},hidden:Array.isArray(raw.hidden)?raw.hidden:[],
   settings:{short:Math.max(5,+raw.settings?.short||45),long:Math.max(10,+raw.settings?.long||120)},profile:raw.profile||{},units:raw.units||{},favorites:Array.isArray(raw.favorites)?raw.favorites.filter(x=>typeof x==="string"):[],routines:Array.isArray(raw.routines)?raw.routines:[],schedule:raw.schedule&&typeof raw.schedule==="object"?raw.schedule:{}};
 }
-function groups(){return [...new Set([...(data.groups||Object.keys(defaults)),...Object.keys(data.custom||{})])].filter(g=>g!=="Other")}
+function groups(){return [...new Set([...Object.keys(defaults),...(data.groups||[]),...Object.keys(data.custom||{})])]}
 function exercises(g){return [...new Set([...(defaults[g]||[]),...(data.custom[g]||[])])].filter(n=>!data.hidden.includes(g+"::"+n))}
 function setsFor(e){if(Array.isArray(e.setsData))return e.setsData;return Array.from({length:Math.max(1,+e.sets||1)},()=>({weight:+e.weight||0,reps:+e.reps||10}))}
 function latest(g,x){return data.entries.filter(e=>e.group===g&&(e.exercise||e.name)===x).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||(+b.id||0)-(+a.id||0))[0]}

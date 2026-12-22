@@ -94,3 +94,12 @@ v4.35 — Saved routine builder/edit flow
 - The builder is detached as a standalone view; sibling workout and recent-activity sections are hidden during routine building.
 - Cancel and Save restore the builder's original position.
 - Updated service-worker cache version to v4.35.
+
+
+v4.36 — Saved routine editing controls
+- Existing routine items can be moved up/down or removed directly from the routine summary.
+- Removing an item re-enables it in the picker so it can be added back individually or grouped into a superset/circuit.
+- Selected picker checkboxes remain enabled after selection, allowing users to deselect them.
+- The routine action dock remains visible when a routine already contains exercises, so Save Routine does not disappear after adding a group.
+- Save Routine count includes existing items plus any pending selected exercises.
+- Updated service-worker cache version to v4.36.

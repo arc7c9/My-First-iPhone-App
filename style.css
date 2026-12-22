@@ -347,3 +347,13 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .builder-current-list small,.builder-pending-list small{opacity:.7;margin-left:5px}
 .builder-choice.already-added{opacity:.42;background:var(--card,#252b35)}
 .builder-choice.already-added .builder-choice-pick{cursor:not-allowed}
+
+/* v4.36: editable routine queue controls */
+.builder-current-list ol{list-style:none;padding:0;margin:8px 0 0}
+.builder-current-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.routine-item-name{display:flex;flex-direction:column;min-width:0;gap:2px}
+.routine-item-name em{font-size:11px;font-style:normal;color:var(--accent);font-weight:750}
+.routine-item-actions{display:flex;gap:5px;flex:0 0 auto}
+.routine-item-actions button{min-width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-weight:800}
+.routine-item-actions button:disabled{opacity:.3}
+.builder-panel.has-selection .builder-actions-dock{display:grid}

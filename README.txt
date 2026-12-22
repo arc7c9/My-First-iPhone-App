@@ -18,4 +18,22 @@ Make a JSON backup before replacing files. Upload all package contents to the ex
 GitHub Pages repository root on main, preserving the same URL.
 
 Navigation fix: all menu destinations now switch complete pages. Workout Log is the default page and is available from the menu. Existing localStorage keys are unchanged.
-\n\nPHASE 2 / PREVIEW v4.20\nThis package adds a Routine Library and a Monday-Sunday weekly schedule. It is a separate Phase 2 build; retain the v4.19 ZIP as the Phase 1 rollback package. Routine and schedule data are stored in the existing local app data and included in full JSON backups.\n
+\n\nPHASE 2 / PREVIEW v4.27\nThis package adds a Routine Library and a Monday-Sunday weekly schedule. It is a separate Phase 2 build; retain the v4.19 ZIP as the Phase 1 rollback package. Routine and schedule data are stored in the existing local app data and included in full JSON backups.\n
+
+v4.27 NAME SYNC
+- When a workout is started from a saved routine (including the weekly calendar),
+  editing the Workout Name and finishing the workout renames the linked saved routine.
+- The updated routine name is then shown in the Routine Library and weekly calendar.
+- Completed exercise history entries continue to save the workout name used at finish.
+- Manually built workouts save their chosen name in History. To put one on the
+  weekly calendar, save it as a routine from the completion screen and assign it
+  to a calendar day.
+
+
+v4.28 DATED WORKOUT CALENDAR
+- Added a month-view workout calendar.
+- Completed workouts are grouped by workout ID and shown on the date logged.
+- Each calendar entry displays the workout name and exercises completed.
+- Includes previous/next month navigation and a Today shortcut.
+- Preserved the existing recurring weekly routine scheduler below the month view.
+- Calendar is rendered from existing workout history; no storage-key change.

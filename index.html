@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.15</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.16</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -79,7 +79,6 @@
         <textarea id="notes" rows="2" placeholder="How did it feel? Any changes?"></textarea>
         <p id="savedMsg" class="saved-msg" aria-live="polite"></p>
       </div>
-      <div id="autoRestStatus" class="rest-status hidden" role="status" aria-live="polite">Resting · <span id="autoRestCountdown">00:45</span></div>
     </section>
 
     <section id="workoutCelebration" class="panel workout-celebration hidden"><div class="celebration-hero"><div class="celebration-trophy">🏆</div><p class="eyebrow">WORKOUT COMPLETE</p><h2>Great Work!</h2><p id="celebrationWorkoutName"></p></div><div class="celebration-dashboard"><div class="celebration-stat"><strong id="celebrationDuration">—</strong><small>Duration</small></div><div class="celebration-stat"><strong id="celebrationExercises">—</strong><small>Exercises</small></div><div class="celebration-stat"><strong id="celebrationSets">—</strong><small>Sets completed</small></div><div class="celebration-stat"><strong id="celebrationVolume">—</strong><small>Total volume</small></div><div class="celebration-stat"><strong id="celebrationCalories">—</strong><small>Est. calories</small></div></div><section class="personal-bests"><h3>Personal Bests</h3><div id="personalBestList" class="personal-best-list"></div></section><button id="celebrationDone" class="primary" type="button">Back to Workout Log</button></section>

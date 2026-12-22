@@ -300,3 +300,13 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 /* v4.30 abandon-workout action */
 .queue-actions .abandon-workout-btn{color:var(--muted);font-size:.78rem;padding:8px 5px;white-space:nowrap}
 .queue-actions .abandon-workout-btn:active{color:var(--danger,#e06b6b)}
+
+/* v4.31 action hierarchy and auto-navigation feedback */
+.finish-workout-btn{background:var(--accent);color:#151a20;border:1px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.queue-actions .abandon-workout-btn{color:#e45b5b;border:1px solid #d85c5c;border-radius:999px;background:transparent;padding:9px 12px;font-weight:750}
+.queue-actions .abandon-workout-btn:hover{background:rgba(216,92,92,.10)}
+.exercise-heading-row.auto-nav-transition #exerciseHeading{animation:exercise-arrive .65s ease-out}
+#exerciseArea.auto-nav-transition{animation:exercise-panel-arrive .65s ease-out}
+@keyframes exercise-arrive{0%{opacity:.35;transform:translateY(7px)}55%{opacity:1;transform:translateY(0);text-shadow:0 0 14px color-mix(in srgb,var(--accent) 65%,transparent)}100%{text-shadow:none}}
+@keyframes exercise-panel-arrive{0%{background:color-mix(in srgb,var(--accent) 13%,transparent)}100%{background:transparent}}
+@media(prefers-reduced-motion:reduce){.exercise-heading-row.auto-nav-transition #exerciseHeading,#exerciseArea.auto-nav-transition{animation:none}}

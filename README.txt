@@ -52,3 +52,11 @@ v4.30 ABANDON WORKOUT
 - Requires confirmation and warns that unfinished workout entries and unsaved sets will be discarded.
 - Cancels active rest timers and returns to the workout start screen.
 - Existing completed History entries are preserved.
+
+
+v4.31 WORKOUT ACTIONS AND NAVIGATION
+- Finish Workout buttons (queue and timer dock) use the lime positive-action style.
+- Abandon Workout is a clearly outlined red destructive action.
+- Automatic exercise changes briefly animate the exercise panel/title to signal the transition.
+- The current incomplete set is scrolled into view after set rows render, including after automatic navigation.
+- Honors reduced-motion preferences.

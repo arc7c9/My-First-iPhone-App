@@ -103,3 +103,8 @@ v4.36 — Saved routine editing controls
 - The routine action dock remains visible when a routine already contains exercises, so Save Routine does not disappear after adding a group.
 - Save Routine count includes existing items plus any pending selected exercises.
 - Updated service-worker cache version to v4.36.
+
+
+v4.37 — Abandon workout confirmation formatting
+- Corrected the abandon-workout confirmation to use actual line breaks between the question and warning text, rather than displaying literal backslash-n characters.
+- Updated service-worker cache version to v4.37.

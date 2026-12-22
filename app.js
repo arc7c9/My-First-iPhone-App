@@ -152,7 +152,7 @@ function closeExerciseHistory(){$("exerciseHistoryPanel").classList.add("hidden"
 function abandonWorkout(){
  if(!workoutPlan.length)return;
  const title=$("workoutName")?.value.trim()||"this workout";
- const warning=`Abandon "${title}"?\\n\\nThis will discard the unfinished workout and any unsaved sets entered for its exercises. Previously completed workouts in History will not be affected.`;
+ const warning=`Abandon "${title}"?\n\nThis will discard the unfinished workout and any unsaved sets entered for its exercises. Previously completed workouts in History will not be affected.`;
  if(!confirm(warning))return;
  clearInterval(timerInterval);clearTimeout(timerHideTimeout);timerRunning=false;
  workoutPlan.forEach(x=>{delete data.drafts[draftKey(x.group,x.exercise)];});

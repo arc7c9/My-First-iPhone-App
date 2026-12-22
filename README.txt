@@ -18,3 +18,4 @@ Make a JSON backup before replacing files. Upload all package contents to the ex
 GitHub Pages repository root on main, preserving the same URL.
 
 Navigation fix: all menu destinations now switch complete pages. Workout Log is the default page and is available from the menu. Existing localStorage keys are unchanged.
+\n\nPHASE 2 / PREVIEW v4.20\nThis package adds a Routine Library and a Monday-Sunday weekly schedule. It is a separate Phase 2 build; retain the v4.19 ZIP as the Phase 1 rollback package. Routine and schedule data are stored in the existing local app data and included in full JSON backups.\n

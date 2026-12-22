@@ -372,3 +372,7 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 #routineLibraryView{display:flex;flex-direction:column}
 #routineList{order:0}
 #routineLibraryView > .section-head{order:-1}
+
+
+/* v4.39: keep the next set clear of the fixed rest timer dock. */
+.set-row.current-set{scroll-margin-bottom:230px}

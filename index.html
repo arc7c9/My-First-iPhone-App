@@ -100,7 +100,7 @@
         <div id="routineList" class="routine-list"></div>
       </section>
       <section id="weeklyCalendarView" class="hidden">
-        <div class="section-head"><h3>Workout Calendar</h3><span class="hint">Completed workouts appear on the dates you logged them.</span></div>
+        <div class="section-head"><h3>Completed Workout History</h3><span class="hint">Monthly view of workouts you have already logged.</span></div>
         <div class="workout-month-toolbar">
           <button class="small-btn" id="calendarPrevMonth" type="button" aria-label="Previous month">‹</button>
           <strong id="calendarMonthLabel"></strong>
@@ -108,9 +108,17 @@
           <button class="text-btn" id="calendarToday" type="button">Today</button>
         </div>
         <div id="workoutMonthCalendar" class="workout-month-calendar"></div>
-        <div class="calendar-legend"><span class="calendar-dot completed"></span> Completed workout <span class="calendar-dot planned"></span> Weekly routine plan</div>
+        <div class="calendar-legend"><span class="calendar-dot completed"></span> Historical / completed <span class="calendar-dot planned"></span> Planned routine</div>
         <div class="section-head weekly-schedule-heading"><h3>Weekly Schedule</h3><span class="hint">Assign a saved routine to a day of the week.</span></div>
         <div id="weeklyCalendar" class="weekly-calendar"></div>
+        <div class="section-head recurring-heading"><h3>Every-N-Days Schedule</h3><span class="hint">For routines that repeat on a rolling interval.</span></div>
+        <div class="recurring-add">
+          <label>Routine<select id="recurringRoutine"></select></label>
+          <label>Repeat every (days)<input id="recurringInterval" type="number" min="1" max="365" value="4" inputmode="numeric"></label>
+          <label>First planned date<input id="recurringStartDate" type="date"></label>
+          <button class="primary" id="addRecurringSchedule" type="button">Add Schedule</button>
+        </div>
+        <div id="recurringScheduleList" class="recurring-schedule-list"></div>
       </section>
     </section>
     <section class="panel hidden page-view" id="historyPanel">

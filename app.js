@@ -10,12 +10,13 @@ const prettyDate=s=>new Date(s+"T12:00:00").toLocaleDateString(undefined,{month:
 let data=load(), selectedKey="", timerInterval=null, timerHideTimeout=null, remaining=45, timerRunning=false;
 let builderMode="workout", routineEditingId=null, builderSelected=[], routineDraftItems=[], lastFinishedRoutineItems=[], lastFinishedRoutineName="", workoutPlan=[], activePlanIndex=0, activePlanRound=0, builderTab="All", workoutStartedAt=0, activeRoutineId=null;
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let calendarSelectedDay="Sunday";
 let autoNavigation=false;
 function load(){
- let d={entries:[],custom:{},groups:Object.keys(defaults),unit:"lb",drafts:{},hidden:[],settings:{short:45,long:120},profile:{weight:"",height:""},units:{weight:"lb",distance:"mi",height:"in",energy:"kcal",weekStart:"Sunday"},favorites:[],routines:[],schedule:{}};
+ let d={entries:[],custom:{},groups:Object.keys(defaults),unit:"lb",drafts:{},hidden:[],settings:{short:45,long:120},profile:{weight:"",height:""},units:{weight:"lb",distance:"mi",height:"in",energy:"kcal",weekStart:"Sunday"},favorites:[],routines:[],schedule:{},recurringSchedule:[]};
  try{
   const old=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(old){d={...d,...old,settings:{...d.settings,...old.settings},profile:{...d.profile,...old.profile},units:{...d.units,...old.units},drafts:old.drafts||{},favorites:Array.isArray(old.favorites)?old.favorites:[],routines:Array.isArray(old.routines)?old.routines:[],schedule:old.schedule&&typeof old.schedule==="object"?old.schedule:{}}}
+  if(old){d={...d,...old,settings:{...d.settings,...old.settings},profile:{...d.profile,...old.profile},units:{...d.units,...old.units},drafts:old.drafts||{},favorites:Array.isArray(old.favorites)?old.favorites:[],routines:Array.isArray(old.routines)?old.routines:[],schedule:old.schedule&&typeof old.schedule==="object"?old.schedule:{},recurringSchedule:Array.isArray(old.recurringSchedule)?old.recurringSchedule:[]}}
   else{
    const v3=JSON.parse(localStorage.getItem(V3KEY)||"null");
    if(v3){d.entries=(v3.entries||[]).map(e=>({id:e.id||Date.now(),date:e.date||todayKey(),group:e.group,exercise:e.name||e.exercise,setsData:e.sets||[],unit:e.unit||"lb",notes:e.notes||""}));}
@@ -34,7 +35,7 @@ function fullBackup(){
  return {backupFormat:BACKUP_SCHEMA,backupVersion:BACKUP_VERSION,exportedAt:new Date().toISOString(),
   entries:clone(data.entries||[]),custom:clone(data.custom||{}),groups:clone(data.groups||Object.keys(defaults)),
   unit:data.unit||"lb",drafts:clone(data.drafts||{}),hidden:clone(data.hidden||[]),
-  settings:{short:+data.settings?.short||45,long:+data.settings?.long||120},profile:clone(data.profile||{}),units:clone(data.units||{}),favorites:clone(data.favorites||[]),routines:clone(data.routines||[]),schedule:clone(data.schedule||{})};
+  settings:{short:+data.settings?.short||45,long:+data.settings?.long||120},profile:clone(data.profile||{}),units:clone(data.units||{}),favorites:clone(data.favorites||[]),routines:clone(data.routines||[]),schedule:clone(data.schedule||{}),recurringSchedule:clone(data.recurringSchedule||[])};
 }
 function normalizeBackup(raw){
  if(!raw||typeof raw!=="object"||!Array.isArray(raw.entries))throw Error("Missing workout entries");
@@ -48,7 +49,7 @@ function normalizeBackup(raw){
  const groups=[...new Set([...Object.keys(defaults),...(Array.isArray(raw.groups)?raw.groups.map(String):[]),...Object.keys(custom)])];
  return {entries:cleanEntries,custom,groups,unit:raw.unit==="kg"?"kg":"lb",
   drafts:raw.drafts&&typeof raw.drafts==="object"?raw.drafts:{},hidden:Array.isArray(raw.hidden)?raw.hidden:[],
-  settings:{short:Math.max(5,+raw.settings?.short||45),long:Math.max(10,+raw.settings?.long||120)},profile:raw.profile||{},units:raw.units||{},favorites:Array.isArray(raw.favorites)?raw.favorites.filter(x=>typeof x==="string"):[],routines:Array.isArray(raw.routines)?raw.routines:[],schedule:raw.schedule&&typeof raw.schedule==="object"?raw.schedule:{}};
+  settings:{short:Math.max(5,+raw.settings?.short||45),long:Math.max(10,+raw.settings?.long||120)},profile:raw.profile||{},units:raw.units||{},favorites:Array.isArray(raw.favorites)?raw.favorites.filter(x=>typeof x==="string"):[],routines:Array.isArray(raw.routines)?raw.routines:[],schedule:raw.schedule&&typeof raw.schedule==="object"?raw.schedule:{},recurringSchedule:Array.isArray(raw.recurringSchedule)?raw.recurringSchedule:[]};
 }
 function groups(){return [...new Set([...Object.keys(defaults),...(data.groups||[]),...Object.keys(data.custom||{})])]}
 function exercises(g){return [...new Set([...(defaults[g]||[]),...(data.custom[g]||[])])].filter(n=>!data.hidden.includes(g+"::"+n))}
@@ -292,6 +293,50 @@ function startRoutine(id){
  $("activeWorkout").classList.remove("hidden");renderPlan();loadPlanExercise(0);
 }
 function editRoutine(id){openRoutineBuilder(id);}
+function dateKeyUTC(date){return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}-${String(date.getUTCDate()).padStart(2,"0")}`;}
+function recurringOccurrences(fromKey,toKey){
+ const out={};const from=new Date(fromKey+"T00:00:00Z"),to=new Date(toKey+"T00:00:00Z");
+ (data.recurringSchedule||[]).forEach(rule=>{
+  const routine=(data.routines||[]).find(r=>String(r.id)===String(rule.routineId));
+  const interval=Math.max(1,Math.min(365,+rule.everyDays||1));
+  if(!routine||!/^\\d{4}-\\d{2}-\\d{2}$/.test(rule.startDate||""))return;
+  const start=new Date(rule.startDate+"T00:00:00Z");
+  const first=start>from?start:from;
+  const delta=Math.floor((first-start)/86400000);
+  const advance=(interval-(delta%interval))%interval;
+  const cursor=new Date(first.getTime()+advance*86400000);
+  while(cursor<=to){
+   const key=dateKeyUTC(cursor);
+   if(!out[key])out[key]=[];
+   if(!out[key].some(x=>String(x.id)===String(routine.id)))out[key].push({id:routine.id,name:routine.name,items:routine.items||[]});
+   cursor.setUTCDate(cursor.getUTCDate()+interval);
+  }
+ });
+ return out;
+}
+function renderRecurringSchedules(){
+ const routineSelect=$("recurringRoutine"),list=$("recurringScheduleList");
+ if(!routineSelect||!list)return;
+ const routines=data.routines||[];
+ routineSelect.innerHTML=routines.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
+ $("addRecurringSchedule").disabled=!routines.length;
+ if(!$("recurringStartDate").value)$("recurringStartDate").value=todayKey();
+ list.innerHTML=(data.recurringSchedule||[]).map(rule=>{
+  const routine=routines.find(r=>String(r.id)===String(rule.routineId));
+  return `<article class="recurring-rule" data-recurring-id="${rule.id}"><strong>${esc(routine?.name||"Missing routine")}</strong><label>Every <input type="number" min="1" max="365" value="${Math.max(1,+rule.everyDays||1)}" data-recurring-days="${rule.id}"> days</label><label>Starting <input type="date" value="${esc(rule.startDate||todayKey())}" data-recurring-date="${rule.id}"></label><button class="text-btn danger-text" type="button" data-delete-recurring="${rule.id}">Remove</button></article>`;
+ }).join("")||'<p class="hint">No interval schedules yet.</p>';
+ list.querySelectorAll("[data-recurring-days],[data-recurring-date]").forEach(input=>input.onchange=()=>{
+  const rule=(data.recurringSchedule||[]).find(x=>String(x.id)===String(input.dataset.recurringDays||input.dataset.recurringDate));
+  if(!rule)return;
+  if(input.dataset.recurringDays)rule.everyDays=Math.max(1,Math.min(365,+input.value||1));
+  else if(/^\\d{4}-\\d{2}-\\d{2}$/.test(input.value))rule.startDate=input.value;
+  persist();renderWorkoutMonth();
+ });
+ list.querySelectorAll("[data-delete-recurring]").forEach(button=>button.onclick=()=>{
+  data.recurringSchedule=(data.recurringSchedule||[]).filter(x=>String(x.id)!==String(button.dataset.deleteRecurring));
+  persist();renderRecurringSchedules();renderWorkoutMonth();
+ });
+}
 function renderWorkoutMonth(){
  const root=$("workoutMonthCalendar");if(!root)return;
  const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
@@ -310,16 +355,20 @@ function renderWorkoutMonth(){
   const g=groups.get(key);g.entries.push(e);if(e.workoutName)g.name=e.workoutName;
  });
  const byDate={};groups.forEach(g=>{(byDate[g.date]??=[]).push(g)});
+ const monthStart=`${year}-${String(month+1).padStart(2,"0")}-01`;
+ const monthEnd=`${year}-${String(month+1).padStart(2,"0")}-${String(daysInMonth).padStart(2,"0")}`;
+ const plannedByDate=recurringOccurrences(monthStart,monthEnd);
  const cells=weekdayNames.map(d=>`<div class="month-weekday">${d}</div>`);
  for(let i=0;i<offset;i++)cells.push('<div class="month-day outside"></div>');
  for(let day=1;day<=daysInMonth;day++){
   const key=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
   const workouts=byDate[key]||[],today=key===todayKey();
-  const content=workouts.map(w=>{
+  const historical=workouts.map(w=>{
    const exercises=[...new Set(w.entries.map(e=>e.exercise||e.name).filter(Boolean))];
-   return `<article class="month-workout"><strong>${esc(w.name)}</strong><small>${esc(exercises.join(" · "))}</small></article>`;
+   return `<article class="month-workout historical"><strong>${esc(w.name)}</strong><small>${esc(exercises.join(" · "))}</small></article>`;
   }).join("");
-  cells.push(`<div class="month-day${today?" today":""}${workouts.length?" has-workout":""}"><span class="month-date">${day}</span>${content||'<span class="month-empty"></span>'}</div>`);
+  const planned=(plannedByDate[key]||[]).map(w=>`<article class="month-workout planned"><strong>${esc(w.name)}</strong><small>Planned</small></article>`).join("");
+  cells.push(`<div class="month-day${today?" today":""}${workouts.length?" has-workout":""}${plannedByDate[key]?.length?" has-planned":""}"><span class="month-date">${day}</span>${historical}${planned||(!historical?'<span class="month-empty"></span>':'')}</div>`);
  }
  const total=offset+daysInMonth,tail=(7-total%7)%7;
  for(let i=0;i<tail;i++)cells.push('<div class="month-day outside"></div>');
@@ -329,9 +378,16 @@ function renderCalendar(){
  renderWorkoutMonth();
  const root=$("weeklyCalendar");if(!root)return;
  const monday=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],days=(data.units?.weekStart||"Sunday")==="Sunday"?["Sunday",...monday.slice(0,6)]:monday;
- root.innerHTML=days.map(day=>{const id=data.schedule?.[day],r=(data.routines||[]).find(x=>x.id===id);return `<article class="calendar-day"><strong>${day}</strong><select data-schedule-day="${day}"><option value="">Rest / Open</option>${(data.routines||[]).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>${r?`<button class="text-btn" data-calendar-start="${r.id}" type="button">Start workout</button>`:'<small class="hint">No routine scheduled</small>'}</article>`}).join("");
- root.querySelectorAll("[data-schedule-day]").forEach(s=>s.onchange=()=>{data.schedule=data.schedule||{};if(s.value)data.schedule[s.dataset.scheduleDay]=+s.value;else delete data.schedule[s.dataset.scheduleDay];persist();renderCalendar()});
- root.querySelectorAll("[data-calendar-start]").forEach(b=>b.onclick=()=>startRoutine(+b.dataset.calendarStart));
+ if(!days.includes(calendarSelectedDay))calendarSelectedDay=days[0];
+ const selectedId=data.schedule?.[calendarSelectedDay];
+ const selectedRoutine=(data.routines||[]).find(x=>String(x.id)===String(selectedId));
+ root.innerHTML=`<div class="weekly-days">${days.map(day=>{
+  const id=data.schedule?.[day],r=(data.routines||[]).find(x=>String(x.id)===String(id));
+  return `<article class="calendar-day${day===calendarSelectedDay?" selected":""}"><button class="calendar-day-select" type="button" data-calendar-day="${day}" aria-pressed="${day===calendarSelectedDay}"><strong>${day}</strong><span>${r?esc(r.name):"Rest / Open"}</span></button><label class="sr-only" for="schedule-${day}">Routine for ${day}</label><select id="schedule-${day}" data-schedule-day="${day}"><option value="">Rest / Open</option>${(data.routines||[]).map(x=>`<option value="${x.id}" ${String(x.id)===String(id)?"selected":""}>${esc(x.name)}</option>`).join("")}</select></article>`;
+ }).join("")}</div><section class="calendar-routine-details"><div class="section-head"><h3>${calendarSelectedDay}</h3><span class="hint">${selectedRoutine?"Scheduled routine":"No routine scheduled"}</span></div>${selectedRoutine?`<h4>${esc(selectedRoutine.name)}</h4><p class="hint">${(selectedRoutine.items||[]).length} exercises</p><div class="routine-preview">${routinePreviewMarkup(selectedRoutine.items||[])}</div>`:'<p class="hint">Choose a routine above to add it to this day. Select a scheduled day to view its full details here.</p>'}</section>`;
+ root.querySelectorAll("[data-calendar-day]").forEach(b=>b.onclick=()=>{calendarSelectedDay=b.dataset.calendarDay;renderCalendar()});
+ root.querySelectorAll("[data-schedule-day]").forEach(s=>s.onchange=()=>{data.schedule=data.schedule||{};if(s.value)data.schedule[s.dataset.scheduleDay]=+s.value;else delete data.schedule[s.dataset.scheduleDay];calendarSelectedDay=s.dataset.scheduleDay;persist();renderCalendar()});
+ renderRecurringSchedules();
 }
 
 function showView(name){
@@ -423,6 +479,13 @@ $("calendarTab").onclick=()=>{$("calendarTab").classList.add("active");$("routin
 $("calendarPrevMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderWorkoutMonth()};
 $("calendarNextMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderWorkoutMonth()};
 $("calendarToday").onclick=()=>{calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderWorkoutMonth()};
+$("addRecurringSchedule").onclick=()=>{
+ const routineId=+$("recurringRoutine").value,everyDays=Math.max(1,Math.min(365,+$("recurringInterval").value||1)),startDate=$("recurringStartDate").value;
+ if(!routineId||!/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)){alert("Choose a routine and a valid first planned date.");return;}
+ data.recurringSchedule=data.recurringSchedule||[];
+ data.recurringSchedule.push({id:Date.now(),routineId,everyDays,startDate});
+ persist();renderRecurringSchedules();renderWorkoutMonth();
+};
 $("weekStartPref").addEventListener("change",()=>{data.units=data.units||{};data.units.weekStart=$("weekStartPref").value;persist();renderWorkoutMonth();renderCalendar()});
 document.getElementById("themeToggle").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleTheme();});applyTheme(localStorage.getItem("workout-log-theme")||"dark");
 // Every destination is a complete page; start on the workout log.

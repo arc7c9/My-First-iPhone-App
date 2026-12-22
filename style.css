@@ -376,3 +376,32 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 
 /* v4.39: keep the next set clear of the fixed rest timer dock. */
 .set-row.current-set{scroll-margin-bottom:230px}
+
+
+/* v4.40: clear separation between monthly history and weekly routine planning. */
+.weekly-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calendar-day.selected{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}
+.calendar-day-select{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:100%;padding:0;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.calendar-day-select strong{font-size:.95rem}
+.calendar-day-select span{font-size:.84rem;color:var(--muted);line-height:1.3;min-height:2.2em}
+.calendar-routine-details{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface,var(--card))}
+.calendar-routine-details h4{margin:4px 0}
+.calendar-routine-details .routine-preview{display:grid;gap:8px}
+@media(min-width:680px){.weekly-days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* v4.41: rolling interval routine schedules and planned-vs-historical calendar markers. */
+.calendar-dot.planned{background:#8BC400}
+.month-workout.planned{border-left-color:#8BC400;background:rgba(139,196,0,.10)}
+.month-workout.historical{border-left-color:var(--lime)}
+.month-workout.planned small{color:#8BC400;font-weight:700}
+.recurring-heading{margin-top:22px}
+.recurring-add{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,var(--card))}
+.recurring-add label,.recurring-rule label{display:flex;flex-direction:column;gap:5px;font-size:.82rem;color:var(--muted)}
+.recurring-add input,.recurring-add select,.recurring-rule input{width:100%;min-width:0;min-height:40px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+.recurring-add button{grid-column:1/-1}
+.recurring-schedule-list{display:grid;gap:8px;margin-top:10px}
+.recurring-rule{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.recurring-rule strong{grid-column:1/-1}
+.recurring-rule button{justify-self:start}
+@media(min-width:680px){.recurring-add{grid-template-columns:2fr 1fr 1.5fr auto;align-items:end}.recurring-add button{grid-column:auto}.recurring-rule{grid-template-columns:2fr 1fr 1.5fr auto}.recurring-rule strong{grid-column:auto}}

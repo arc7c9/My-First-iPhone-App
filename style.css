@@ -235,3 +235,6 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .calendar-day select{width:100%;min-height:42px}
 .calendar-day [data-calendar-start]{justify-self:start}
 @media(min-width:600px){.weekly-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v4.21 Phase 2: keep the planning destination explicitly visible when selected. */
+#planningPanel:not(.hidden){display:block!important;visibility:visible!important;opacity:1!important;}

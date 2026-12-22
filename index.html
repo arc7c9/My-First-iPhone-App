@@ -15,11 +15,10 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.20 · Phase 2</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.21 · Phase 2</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
-        <button class="menu-item" data-view="planning">Workout Planning · Phase 2</button>
         
         <button class="menu-item" data-view="manage">Exercises & Muscle Groups</button>
         <button class="menu-item" data-view="history">Workout History</button>
@@ -91,18 +90,6 @@
 
     </div>
 
-    <section class="panel hidden page-view" id="planningPanel">
-      <div class="section-head"><div><h2>Workout Planning</h2><p class="hint">Phase 2 · Save routines and organize your training week.</p></div><button class="text-btn" data-closeview>Back to Workout</button></div>
-      <div class="planning-tabs"><button class="planning-tab active" id="routineTab" type="button">Routine Library</button><button class="planning-tab" id="calendarTab" type="button">Weekly Calendar</button></div>
-      <section id="routineLibraryView">
-        <div class="section-head"><h3>Saved Routines</h3><button class="primary small-primary" id="createRoutine" type="button">＋ Create Routine</button></div>
-        <div id="routineList" class="routine-list"></div>
-      </section>
-      <section id="weeklyCalendarView" class="hidden">
-        <div class="section-head"><h3>Weekly Schedule</h3><span class="hint">Assign a saved routine to a day.</span></div>
-        <div id="weeklyCalendar" class="weekly-calendar"></div>
-      </section>
-    </section>
     <section class="panel hidden page-view" id="historyPanel">
       <div class="section-head"><h2>Workout History</h2><button class="text-btn" id="closeHistory" data-closeview>Back to Workout</button></div>
       <div id="historyEntries" class="empty">No workouts logged yet.</div>

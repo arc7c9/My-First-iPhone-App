@@ -189,7 +189,20 @@ function startRoutine(id){const r=(data.routines||[]).find(x=>x.id===id);if(!r)r
 function editRoutine(id){openRoutineBuilder(id);}
 function renderCalendar(){const root=$("weeklyCalendar");if(!root)return;const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];root.innerHTML=days.map(day=>{const id=data.schedule?.[day],r=(data.routines||[]).find(x=>x.id===id);return `<article class="calendar-day"><strong>${day}</strong><select data-schedule-day="${day}"><option value="">Rest / Open</option>${(data.routines||[]).map(x=>`<option value="${x.id}" ${x.id===id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>${r?`<button class="text-btn" data-calendar-start="${r.id}" type="button">Start workout</button>`:'<small class="hint">No routine scheduled</small>'}</article>`}).join("");root.querySelectorAll("[data-schedule-day]").forEach(s=>s.onchange=()=>{data.schedule=data.schedule||{};if(s.value)data.schedule[s.dataset.scheduleDay]=+s.value;else delete data.schedule[s.dataset.scheduleDay];persist();renderCalendar()});root.querySelectorAll("[data-calendar-start]").forEach(b=>b.onclick=()=>startRoutine(+b.dataset.calendarStart));}
 
-function showView(name){const views={workout:"workoutPanel",planning:"planningPanel",manage:"managePanel",backup:"backupPanel",data:"dataPanel",history:"historyPanel"};Object.entries(views).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==name));document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("menuPop").classList.add("hidden");$("historyBtn").setAttribute("aria-expanded","false");if(name==="planning")renderRoutines();if(name==="manage")renderManage();if(name==="backup"){loadProfileSettings();$("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;}if(name==="history")renderHistory();window.scrollTo(0,0)}
+function showView(name){
+ const views={workout:"workoutPanel",planning:"planningPanel",manage:"managePanel",backup:"backupPanel",data:"dataPanel",history:"historyPanel"};
+ Object.entries(views).forEach(([key,id])=>{const el=$(id);if(el){el.classList.toggle("hidden",key!==name);el.setAttribute("aria-hidden",key!==name);}});
+ document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ $("menuPop").classList.add("hidden");$("historyBtn").setAttribute("aria-expanded","false");
+ if(name==="planning"){
+   const panel=$("planningPanel");panel.classList.remove("hidden");panel.style.display="block";
+   try{renderRoutines();}catch(err){console.error("Workout Planning render failed",err);$("routineList").innerHTML='<div class="empty">Workout Planning could not load its routine list. Your saved workout data has not been changed. Please return to Workout and try again.</div>';}
+ }
+ if(name==="manage")renderManage();
+ if(name==="backup"){loadProfileSettings();$("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;}
+ if(name==="history")renderHistory();
+ window.scrollTo(0,0);
+}
 function submitExercise(){
  const g=$("group").value,x=$("exercise").value,cardio=isCardio(g,x),rows=cardio?[]:readRows(),cardioData=cardio?readCardio():null;
  if(!g||!x||(cardio?!Object.values(cardioData).some(v=>v!==''&&Number(v)>0):(!rows.length||rows.some(s=>!s.reps||+s.reps<1)))){alert(cardio?"Enter At Least One Cardio Measurement.":"Enter At Least One Set With Valid Reps.");return}

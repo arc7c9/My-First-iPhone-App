@@ -260,16 +260,37 @@ function openRoutineBuilder(editId=null){
  $("addAsGroup").classList.remove("hidden");renderBuilder();window.scrollTo(0,0);
 }
 
+function routinePreviewMarkup(items){
+ const groupsById=[];
+ (items||[]).forEach((x,i)=>{
+  let g=groupsById.find(y=>y.id===x.groupId);
+  if(!g){g={id:x.groupId??`single-${i}`,kind:x.kind||"single",items:[]};groupsById.push(g);}
+  g.items.push(x);
+ });
+ return groupsById.map(g=>`<div class="routine-preview-group ${g.kind!=="single"?"linked":""}"><span class="routine-preview-kind">${g.kind==="circuit"?"Circuit":g.kind==="superset"?"Superset":"Exercise"}${g.items.length>1?` · ${g.items.length}`:""}</span><div class="routine-preview-items">${g.items.map(x=>`<span>${esc(x.exercise)}</span>`).join("")}</div></div>`).join("");
+}
 function renderRoutines(){
- const root=$("routineList");const routines=data.routines||[];
- root.innerHTML=routines.length?routines.map(r=>`<article class="routine-card"><div class="routine-card-head"><div><strong>${esc(r.name)}</strong><small>${(r.items||[]).length} exercises</small></div><div class="routine-card-actions"><button class="primary routine-start" data-start-routine="${r.id}" type="button">Start</button><button class="text-btn" data-edit-routine="${r.id}" type="button">Edit</button>${r.stockId?`<button class="text-btn" data-reset-routine="${r.id}" type="button">Reset to Default</button>`:`<button class="text-btn danger-text" data-delete-routine="${r.id}" type="button">Delete</button>`}</div></div><div class="routine-exercise-preview">${(r.items||[]).map(x=>esc(x.exercise)).join(" · ")}</div></article>`).join(""):'<div class="empty">No saved routines yet. Create one to build your training library.</div>';
+ const root=$("routineList"),routines=data.routines||[];
+ root.innerHTML=routines.length?routines.map(r=>`<article class="routine-card"><div class="routine-card-head"><div><strong>${esc(r.name)}</strong><small>${(r.items||[]).length} exercises</small></div><div class="routine-card-actions"><button class="primary routine-start" data-start-routine="${r.id}" type="button">Start</button><button class="text-btn" data-edit-routine="${r.id}" type="button">Edit</button>${r.stockId?`<button class="text-btn" data-reset-routine="${r.id}" type="button">Reset to Default</button>`:`<button class="text-btn danger-text" data-delete-routine="${r.id}" type="button">Delete</button>`}</div></div><div class="routine-exercise-preview">${routinePreviewMarkup(r.items||[])}</div></article>`).join(""):'<div class="empty">No saved routines yet. Create one to build your training library.</div>';
  root.querySelectorAll("[data-start-routine]").forEach(b=>b.onclick=()=>startRoutine(+b.dataset.startRoutine));
  root.querySelectorAll("[data-delete-routine]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this saved routine? Scheduled entries using it will remain but become unavailable."))return;data.routines=data.routines.filter(r=>r.id!==+b.dataset.deleteRoutine);Object.keys(data.schedule||{}).forEach(k=>{if(data.schedule[k]===+b.dataset.deleteRoutine)delete data.schedule[k]});persist();renderRoutines()});
  root.querySelectorAll("[data-edit-routine]").forEach(b=>b.onclick=()=>editRoutine(+b.dataset.editRoutine));
  root.querySelectorAll("[data-reset-routine]").forEach(b=>b.onclick=()=>{const r=data.routines.find(x=>x.id===+b.dataset.resetRoutine);if(!r||!confirm("Restore this stock routine to its original default?"))return;const i=Number(r.stockId.replace("stock-",""))-1,def=STOCK_ROUTINES[i];r.name=def[0];r.stockName=def[0];r.items=stockRoutineItems(def[1],i);persist();renderRoutines();});
  renderCalendar();
 }
-function startRoutine(id){const r=(data.routines||[]).find(x=>x.id===id);if(!r)return;activeRoutineId=r.id;workoutPlan=clone(r.items||[]).map(x=>({...x,groupId:x.groupId||Date.now()+Math.random()}));if(!workoutPlan.length)return;workoutStartedAt=Date.now();activePlanIndex=0;activePlanRound=0;showView("workout");$("builderLaunch").classList.add("hidden");$("builderPanel").classList.add("hidden");$("activeWorkout").classList.remove("hidden");$("workoutName").value=r.name;$("workoutName").dataset.edited="true";renderPlan();loadPlanExercise(0);}
+function startRoutine(id){
+ const r=(data.routines||[]).find(x=>x.id===id);if(!r)return;
+ clearInterval(timerInterval);clearTimeout(timerHideTimeout);timerRunning=false;
+ $("workoutCelebration")?.classList.add("hidden");$("restTimerPanel")?.classList.add("hidden");
+ $("exerciseArea")?.classList.add("hidden");$("activeWorkout")?.classList.add("hidden");
+ workoutPlan=clone(r.items||[]).map(x=>({...x,groupId:x.groupId??Date.now()+Math.random()}));
+ if(!workoutPlan.length)return;
+ activeRoutineId=r.id;workoutStartedAt=Date.now();activePlanIndex=0;activePlanRound=0;
+ $("workoutName").value=r.name;$("workoutName").dataset.edited="true";
+ $("builderLaunch").classList.add("hidden");$("builderPanel").classList.add("hidden");
+ showView("workout");$("workoutCelebration")?.classList.add("hidden");
+ $("activeWorkout").classList.remove("hidden");renderPlan();loadPlanExercise(0);
+}
 function editRoutine(id){openRoutineBuilder(id);}
 function renderWorkoutMonth(){
  const root=$("workoutMonthCalendar");if(!root)return;

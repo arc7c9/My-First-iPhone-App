@@ -357,3 +357,18 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .routine-item-actions button{min-width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-weight:800}
 .routine-item-actions button:disabled{opacity:.3}
 .builder-panel.has-selection .builder-actions-dock{display:grid}
+
+/* v4.38: routine library previews preserve superset/circuit grouping and stay prominent. */
+.routine-card{display:flex;flex-direction:column;gap:10px}
+.routine-card-head{align-items:flex-start;gap:12px}
+.routine-card-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.routine-card-actions .routine-start{min-width:76px;min-height:42px;padding:10px 16px;flex:0 0 auto}
+.routine-exercise-preview{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.routine-preview-group{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.routine-preview-group.linked{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+.routine-preview-kind{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:850;color:var(--accent)}
+.routine-preview-items{display:flex;flex-wrap:wrap;gap:6px}
+.routine-preview-items span{font-size:13px;font-weight:650;padding:5px 8px;border-radius:7px;background:var(--panel);border:1px solid var(--line)}
+#routineLibraryView{display:flex;flex-direction:column}
+#routineList{order:0}
+#routineLibraryView > .section-head{order:-1}

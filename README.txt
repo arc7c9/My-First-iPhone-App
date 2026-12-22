@@ -108,3 +108,11 @@ v4.36 — Saved routine editing controls
 v4.37 — Abandon workout confirmation formatting
 - Corrected the abandon-workout confirmation to use actual line breaks between the question and warning text, rather than displaying literal backslash-n characters.
 - Updated service-worker cache version to v4.37.
+
+
+v4.38 — Routine start reset and routine library display
+- Starting a routine always clears stale completion, exercise, and rest-timer UI state before loading the selected routine.
+- Routine library previews now render exercise groups explicitly, showing which exercises belong to each superset or circuit.
+- Start buttons have fixed minimum dimensions to prevent size changes.
+- Routine contents are displayed directly within each routine card near its controls, rather than as a long ungrouped inline list.
+- Updated service-worker cache version to v4.38.

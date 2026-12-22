@@ -95,43 +95,52 @@ function updateExercise(skipDraft=false){
  const media=mediaFor(x);$("exerciseInfo").classList.toggle("hidden",!media);$("mediaInfo").classList.add("hidden");if(!skipDraft)saveDraft();
 }
 function renderBuilder(){
- const tab=$("builderTab");
- const tabs=["All",...groups()];
+ const tab=$("builderTab"),tabs=["All",...groups()];
  if(!tabs.includes(builderTab))builderTab="All";
  $("builderTabs").innerHTML=tabs.map(g=>`<button type="button" role="tab" aria-selected="${builderTab===g}" class="builder-tab ${builderTab===g?'active':''}" data-builder-tab="${esc(g)}">${esc(g)}</button>`).join("");
  $("builderTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{builderTab=b.dataset.builderTab;renderBuilder()});
  const q=$("builderSearch").value.trim().toLowerCase();
  let items=(builderTab==="All"?groups().flatMap(g=>exercises(g).map(exercise=>({group:g,exercise}))):exercises(builderTab).map(exercise=>({group:builderTab,exercise})));
  if(q)items=items.filter(x=>(x.exercise+" "+x.group).toLowerCase().includes(q));
- const fav=data.favorites||[];
- const favoriteItems=items.filter(x=>fav.includes(draftKey(x.group,x.exercise)));
- const ordinary=items.filter(x=>!fav.includes(draftKey(x.group,x.exercise)));
- const renderItem=x=>{const key=draftKey(x.group,x.exercise),isFav=fav.includes(key),checked=builderSelected.some(y=>y.group===x.group&&y.exercise===x.exercise),alreadyAdded=workoutPlan.some(y=>y.group===x.group&&y.exercise===x.exercise);return `<div class="builder-choice ${checked?'selected':''} ${alreadyAdded?'already-added':''}"><label class="builder-choice-pick"><input type="checkbox" value="${esc(x.exercise)}" data-group="${esc(x.group)}" ${checked?'checked':''} ${alreadyAdded?'disabled':''}><span><b>${esc(x.exercise)}</b><small>${esc(x.group)}${alreadyAdded?' · Already added':''}</small></span></label><button type="button" class="favorite-toggle ${isFav?'is-favorite':''}" data-favorite="${esc(key)}" aria-label="${isFav?'Remove from':'Add to'} favorites">${isFav?'★':'☆'}</button></div>`};
- $("builderChoices").innerHTML=(favoriteItems.length?`<div class="builder-subhead">${builderTab==="All"?"Favorites":"Favorites"}</div>${favoriteItems.map(renderItem).join("")}`:"")+(ordinary.length?`${favoriteItems.length?`<div class="builder-subhead">${builderTab==="All"?"All Exercises":"Exercises"}</div>`:""}${ordinary.map(renderItem).join("")}`:"")||'<p class="empty">No matching exercises found.</p>';
- $("builderChoices").querySelectorAll('input[type="checkbox"]').forEach(i=>i.onchange=()=>{const item={group:i.dataset.group,exercise:i.value};if(i.checked){if(!builderSelected.some(x=>x.group===item.group&&x.exercise===item.exercise))builderSelected.push(item)}else builderSelected=builderSelected.filter(x=>!(x.group===item.group&&x.exercise===item.exercise));renderBuilder()});
+ const fav=data.favorites||[],favoriteItems=items.filter(x=>fav.includes(draftKey(x.group,x.exercise))),ordinary=items.filter(x=>!fav.includes(draftKey(x.group,x.exercise)));
+ const renderItem=x=>{
+  const key=draftKey(x.group,x.exercise),isFav=fav.includes(key),checked=builderSelected.some(y=>y.group===x.group&&y.exercise===x.exercise);
+  const alreadyAdded=builderMode==="routine"?routineDraftItems.some(y=>y.group===x.group&&y.exercise===x.exercise):workoutPlan.some(y=>y.group===x.group&&y.exercise===x.exercise);
+  return `<div class="builder-choice ${checked?'selected':''} ${alreadyAdded?'already-added':''}"><label class="builder-choice-pick"><input type="checkbox" value="${esc(x.exercise)}" data-group="${esc(x.group)}" ${checked?'checked':''} ${(alreadyAdded||checked)?'disabled':''}><span><b>${esc(x.exercise)}</b><small>${esc(x.group)}${alreadyAdded?(builderMode==="routine"?' · In this routine':' · Already added'):''}</small></span></label><button type="button" class="favorite-toggle ${isFav?'is-favorite':''}" data-favorite="${esc(key)}" aria-label="${isFav?'Remove from':'Add to'} favorites">${isFav?'★':'☆'}</button></div>`;
+ };
+ $("builderChoices").innerHTML=(favoriteItems.length?`<div class="builder-subhead">Favorites</div>${favoriteItems.map(renderItem).join("")}`:"")+(ordinary.length?`${favoriteItems.length?`<div class="builder-subhead">${builderTab==="All"?"All Exercises":"Exercises"}</div>`:""}${ordinary.map(renderItem).join("")}`:"")||'<p class="empty">No matching exercises found.</p>';
+ $("builderChoices").querySelectorAll('input[type="checkbox"]').forEach(i=>i.onchange=()=>{const item={group:i.dataset.group,exercise:i.value};if(i.checked&&!builderSelected.some(x=>x.group===item.group&&x.exercise===item.exercise))builderSelected.push(item);else builderSelected=builderSelected.filter(x=>!(x.group===item.group&&x.exercise===item.exercise));renderBuilder()});
  $("builderChoices").querySelectorAll('[data-favorite]').forEach(b=>b.onclick=()=>{const key=b.dataset.favorite;data.favorites=data.favorites||[];data.favorites=data.favorites.includes(key)?data.favorites.filter(x=>x!==key):[...data.favorites,key];persist();renderBuilder()});
- const n=builderSelected.length;$("builderPanel").classList.toggle("has-selection",n>0);$("builderSelection").innerHTML=n?`<b>Selected in order:</b><ol>${builderSelected.map(x=>`<li>${esc(x.exercise)} <small>${esc(x.group)}</small></li>`).join("")}</ol>`:'<span class="hint">No exercises selected yet.</span>';
+ const n=builderSelected.length;$("builderPanel").classList.toggle("has-selection",n>0);
  if(builderMode==="routine"){
- const total=routineDraftItems.length+n;
- $("addAsSelected").textContent=n===1?"Add Exercise to Routine":n===2?"Add Superset to Routine":n>=3?`Add Circuit (${n}) to Routine`:"Select Exercises";
- $("addAsGroup").textContent=`Save Routine (${total})`;
- $("addAsSelected").disabled=n===0;$("addAsGroup").disabled=total===0;
-}else{$("addAsSelected").textContent=n===1?'Add Exercise (1)':n===2?'Add Superset (2)':n>=3?`Add Circuit (${n})`:'Add Exercise (0)';$("addAsGroup").textContent=`Add Exercises (${n})`;$("addAsSelected").disabled=n===0;$("addAsGroup").disabled=n===0;}
+  const nameInput=$("routineName");
+  const added=routineDraftItems.length?`<div class="builder-current-list"><b>In this routine (${routineDraftItems.length}):</b><ol>${routineDraftItems.map(x=>`<li>${esc(x.exercise)} <small>${esc(x.group)}</small></li>`).join("")}</ol></div>`:'<div class="builder-current-list"><span class="hint">No exercises added yet. Choose exercises above.</span></div>';
+  const pending=n?`<div class="builder-pending-list"><b>Selected to add (${n}):</b><ol>${builderSelected.map(x=>`<li>${esc(x.exercise)} <small>${esc(x.group)}</small></li>`).join("")}</ol></div>`:'';
+  $("builderSelection").innerHTML=added+pending;
+  const total=routineDraftItems.length+n;
+  $("addAsSelected").textContent=n===1?"Add Exercise to Routine":n===2?"Add Superset to Routine":n>=3?`Add Circuit (${n}) to Routine`:"Select Exercises";
+  $("addAsGroup").textContent=`Save Routine (${routineDraftItems.length})`;
+  $("addAsSelected").disabled=n===0;$("addAsGroup").disabled=total===0||!nameInput.value.trim();
+ }else{
+  $("builderSelection").innerHTML=n?`<b>Selected in order:</b><ol>${builderSelected.map(x=>`<li>${esc(x.exercise)} <small>${esc(x.group)}</small></li>`).join("")}</ol>`:'<span class="hint">No exercises selected yet.</span>';
+  $("addAsSelected").textContent=n===1?'Add Exercise (1)':n===2?'Add Superset (2)':n>=3?`Add Circuit (${n})`:'Add Exercise (0)';$("addAsGroup").textContent=`Add Exercises (${n})`;$("addAsSelected").disabled=n===0;$("addAsGroup").disabled=n===0;
+ }
 }
 function openBuilder(){builderMode="workout";activeRoutineId=null;$("addAsGroup").classList.remove("hidden");$("builderPanel").querySelector("h3").textContent="Choose Exercises";$("workoutCelebration")?.classList.add("hidden");$("workoutPanel")?.classList.remove("hidden");builderSelected=[];$("builderPanel").classList.remove("has-selection");builderTab="All";$("builderSearch").value="";$("builderPanel").classList.remove("hidden");renderBuilder();requestAnimationFrame(()=>$("builderPanel").scrollIntoView({behavior:"smooth",block:"start",inline:"nearest"}));}
-function addPlan(kind){if(!builderSelected.length)return;if(builderMode==="routine"){const groupId=Date.now()+routineDraftItems.length;builderSelected.forEach((x,i)=>routineDraftItems.push({...x,kind,groupId,order:i}));builderSelected=[];renderBuilder();return;}if(!workoutStartedAt)workoutStartedAt=Date.now();const id=Date.now();builderSelected.forEach((x,i)=>{const k=draftKey(x.group,x.exercise),old=data.drafts[k];if(old&&!isCardio(x.group,x.exercise)){old.setsData=(old.setsData||[]).map(r=>({...r,completed:false}));old.touched=false;}workoutPlan.push({...x,kind,groupId:id,order:i});});persist();activePlanIndex=workoutPlan.length-builderSelected.length;activePlanRound=0;$("builderPanel").classList.add("hidden");$("activeWorkout").classList.remove("hidden");$("builderLaunch")?.classList.add("hidden");renderPlan();loadPlanExercise(activePlanIndex);builderSelected=[];}
+function addPlan(kind){if(!builderSelected.length)return;if(builderMode==="routine"){const groupId=Date.now()+routineDraftItems.length;builderSelected.forEach((x,i)=>{if(!routineDraftItems.some(y=>y.group===x.group&&y.exercise===x.exercise))routineDraftItems.push({...x,kind,groupId,order:i});});builderSelected=[];renderBuilder();return;}if(!workoutStartedAt)workoutStartedAt=Date.now();const id=Date.now();builderSelected.forEach((x,i)=>{const k=draftKey(x.group,x.exercise),old=data.drafts[k];if(old&&!isCardio(x.group,x.exercise)){old.setsData=(old.setsData||[]).map(r=>({...r,completed:false}));old.touched=false;}workoutPlan.push({...x,kind,groupId:id,order:i});});persist();activePlanIndex=workoutPlan.length-builderSelected.length;activePlanRound=0;$("builderPanel").classList.add("hidden");$("activeWorkout").classList.remove("hidden");$("builderLaunch")?.classList.add("hidden");renderPlan();loadPlanExercise(activePlanIndex);builderSelected=[];}
 function saveRoutineFromBuilder(){
  if(builderMode!=="routine")return;
- if(builderSelected.length){const kind=builderSelected.length===1?"single":builderSelected.length===2?"superset":"circuit";const groupId=Date.now()+routineDraftItems.length;builderSelected.forEach((x,i)=>routineDraftItems.push({...x,kind,groupId,order:i}));builderSelected=[];}
+ if(builderSelected.length){const kind=builderSelected.length===1?"single":builderSelected.length===2?"superset":"circuit";const groupId=Date.now()+routineDraftItems.length;builderSelected.forEach((x,i)=>{if(!routineDraftItems.some(y=>y.group===x.group&&y.exercise===x.exercise))routineDraftItems.push({...x,kind,groupId,order:i});});builderSelected=[];}
+ const name=$("routineName").value.trim();
+ if(!name){$("routineName").focus();$("routineName").classList.add("invalid");return;}
  if(!routineDraftItems.length)return;
  const existing=(data.routines||[]).find(r=>r.id===routineEditingId);
- const name=prompt(routineEditingId?"Update routine name:":"Name this routine:",existing?.name||"My Workout");
- if(!name||!name.trim())return;
  data.routines=data.routines||[];
- if(existing){existing.name=name.trim();existing.items=clone(routineDraftItems);}
- else data.routines.push({id:Date.now(),name:name.trim(),items:clone(routineDraftItems),createdAt:new Date().toISOString()});
- routineEditingId=null;routineDraftItems=[];persist();builderMode="workout";$("workoutPanel").classList.remove("routine-builder-mode");$("builderPanel").classList.add("hidden");renderRoutines();showView("planning");
+ if(existing){existing.name=name;existing.items=clone(routineDraftItems);}
+ else data.routines.push({id:Date.now(),name,items:clone(routineDraftItems),createdAt:new Date().toISOString()});
+ routineEditingId=null;routineDraftItems=[];builderSelected=[];persist();$("routineNameWrap").classList.add("hidden");restoreRoutineBuilderPlacement();builderMode="workout";$("builderPanel").classList.add("hidden");renderRoutines();showView("planning");
 }
+
 function planProgressMarkup(x){const rows=data.drafts[draftKey(x.group,x.exercise)]?.setsData||[];const total=rows.length||3,done=rows.filter(r=>r.completed).length;return `<span class="plan-progress-count">${done}/${total}</span><span class="plan-progress-bars">${Array.from({length:total},(_,i)=>`<i class="${rows[i]?.completed?'done':''}"></i>`).join('')}</span>`;}
 function renderPlan(){updateWorkoutDashboard();const root=$("activeExerciseTabs");const groupsById=[];workoutPlan.forEach((x,i)=>{let g=groupsById.find(y=>y.id===x.groupId);if(!g){g={id:x.groupId,kind:x.kind,items:[]};groupsById.push(g)}g.items.push({...x,i})});root.innerHTML=groupsById.map(g=>`<section class="plan-group ${g.items.length>1&&g.kind!=='single'?'linked-group':''} ${g.items.some(x=>x.i===activePlanIndex)?'current-group':''}"><div class="plan-group-label"><span>${g.kind==='circuit'?'⟳':g.kind==='superset'?'⇄':'•'}</span>${g.kind==='circuit'?'Circuit':g.kind==='superset'?'Superset': 'Exercise'}${g.items.length>1?` · ${g.items.length}`:''}</div><div class="plan-group-items">${g.items.map(x=>`<div class="plan-tab-wrap"><button type="button" class="exercise-tab ${x.i===activePlanIndex?'active':''} ${(data.drafts[draftKey(x.group,x.exercise)]?.setsData||[]).length&&(data.drafts[draftKey(x.group,x.exercise)].setsData||[]).every(r=>r.completed)?'exercise-complete':''}" data-plan-index="${x.i}"><b>${esc(x.exercise)}</b><small>${esc(x.group)}</small><span class="plan-set-progress">${planProgressMarkup(x)}</span></button><button class="remove-plan-item" type="button" data-remove-plan="${x.i}" aria-label="Remove ${esc(x.exercise)}">×</button></div>`).join('')}</div></section>`).join("");root.querySelectorAll("[data-plan-index]").forEach(b=>b.onclick=()=>{activePlanIndex=+b.dataset.planIndex;loadPlanExercise(activePlanIndex)});const activeTab=root.querySelector(".exercise-tab.active");if(activeTab){const scroller=activeTab.closest(".plan-group-items");if(scroller){const tabRect=activeTab.getBoundingClientRect(),scrollRect=scroller.getBoundingClientRect();if(tabRect.left<scrollRect.left+8)scroller.scrollBy({left:tabRect.left-scrollRect.left-12,behavior:"smooth"});else if(tabRect.right>scrollRect.right-8)scroller.scrollBy({left:tabRect.right-scrollRect.right+12,behavior:"smooth"});}}root.querySelectorAll('[data-remove-plan]').forEach(b=>b.onclick=()=>removePlanItem(+b.dataset.removePlan));const count=workoutPlan.length;$("planDescription").textContent=`${count} exercise${count===1?'':'s'} · ${groupsById.filter(g=>g.kind==='circuit'||g.kind==='superset').length} grouped block${groupsById.length===1?'':'s'}`;$("openBuilder").textContent="＋ Build Workout";if($("queueAddWorkout"))$("queueAddWorkout").onclick=openBuilder;}
 function removePlanItem(i){const item=workoutPlan[i];if(!item)return;if(!confirm(`Remove ${item.exercise} from this workout? Its unfinished draft will be kept.`))return;workoutPlan.splice(i,1);if(!workoutPlan.length){activePlanIndex=0;$('activeWorkout').classList.add('hidden');$('builderLaunch')?.classList.remove('hidden');$('openBuilder').textContent='＋ Build Workout';$('exerciseArea').classList.add('hidden');return;}if(i<activePlanIndex)activePlanIndex--;else if(i===activePlanIndex)activePlanIndex=Math.min(i,workoutPlan.length-1);loadPlanExercise(activePlanIndex)}
@@ -219,7 +228,35 @@ function loadProfileSettings(){const p=data.profile||{},u=data.units||{};$("weig
 function saveAllSettings(){data.profile={weight:$("profileWeight").value,height:$("profileHeight").value};data.units={weight:$("weightUnitPref").value,distance:$("distanceUnitPref").value,height:$("heightUnitPref").value,energy:$("energyUnitPref").value,weekStart:$("weekStartPref").value};data.unit=data.units.weight;data.settings.short=Math.max(5,+$("shortRest").value||45);data.settings.long=Math.max(10,+$("longRest").value||120);$("profileWeight").placeholder=`Body weight (${data.units.weight})`;$("profileHeight").placeholder=`Height (${data.units.height})`;document.querySelectorAll(".unit").forEach(b=>b.classList.toggle("active",b.dataset.unit===data.unit));persist();updateWorkoutProgress();}
 function restoreAllDefaults(){if(!confirm("Restore all default settings? Body measurements, unit preferences, and rest timer settings will be reset."))return;data.profile={weight:"",height:""};data.units={weight:"lb",distance:"mi",height:"in",energy:"kcal",weekStart:"Sunday"};data.unit="lb";data.settings={short:45,long:120};loadProfileSettings();$("shortRest").value=45;$("longRest").value=120;saveAllSettings();}
 
-function openRoutineBuilder(editId=null){activeRoutineId=null;builderMode="routine";$("workoutPanel").classList.add("routine-builder-mode");routineEditingId=editId;const existing=editId?(data.routines||[]).find(r=>r.id===editId):null;builderSelected=[];routineDraftItems=existing?clone(existing.items||[]):[];builderTab="All";$("builderSearch").value="";showView("workout");$("builderLaunch").classList.add("hidden");$("builderPanel").classList.remove("hidden");$("builderPanel").querySelector("h3").textContent="Build a Saved Routine";$("closeBuilder").textContent="Cancel";$("addAsSelected").textContent="Save Routine";$("addAsGroup").classList.remove("hidden");renderBuilder();window.scrollTo(0,0);}
+function detachRoutineBuilder(){
+ const panel=$("builderPanel"),host=$("workoutPanel");
+ if(!panel||!host)return;
+ if(!$("routineBuilderPlaceholder")){
+  const placeholder=document.createElement("div");placeholder.id="routineBuilderPlaceholder";
+  panel.parentNode.insertBefore(placeholder,panel);
+ }
+ host.appendChild(panel);
+ host.classList.add("routine-builder-mode");
+}
+function restoreRoutineBuilderPlacement(){
+ const panel=$("builderPanel"),placeholder=$("routineBuilderPlaceholder");
+ if(panel&&placeholder){placeholder.parentNode.insertBefore(panel,placeholder);placeholder.remove();}
+ $("workoutPanel")?.classList.remove("routine-builder-mode");
+}
+function openRoutineBuilder(editId=null){
+ activeRoutineId=null;builderMode="routine";routineEditingId=editId;
+ const existing=editId?(data.routines||[]).find(r=>r.id===editId):null;
+ routineDraftItems=existing?clone(existing.items||[]):[];builderSelected=[];builderTab="All";
+ $("builderSearch").value="";$("routineName").value=existing?.name||"";
+ $("routineNameWrap").classList.remove("hidden");
+ $("workoutPanel").classList.add("routine-builder-mode");
+ detachRoutineBuilder();showView("workout");
+ $("builderLaunch").classList.add("hidden");$("builderPanel").classList.remove("hidden");
+ $("builderPanel").querySelector("h3").textContent=existing?"Edit Saved Routine":"Build a Saved Routine";
+ $("closeBuilder").textContent="Cancel";$("addAsSelected").textContent="Select Exercises";
+ $("addAsGroup").classList.remove("hidden");renderBuilder();window.scrollTo(0,0);
+}
+
 function renderRoutines(){
  const root=$("routineList");const routines=data.routines||[];
  root.innerHTML=routines.length?routines.map(r=>`<article class="routine-card"><div class="routine-card-head"><div><strong>${esc(r.name)}</strong><small>${(r.items||[]).length} exercises</small></div><div class="routine-card-actions"><button class="primary routine-start" data-start-routine="${r.id}" type="button">Start</button><button class="text-btn" data-edit-routine="${r.id}" type="button">Edit</button>${r.stockId?`<button class="text-btn" data-reset-routine="${r.id}" type="button">Reset to Default</button>`:`<button class="text-btn danger-text" data-delete-routine="${r.id}" type="button">Delete</button>`}</div></div><div class="routine-exercise-preview">${(r.items||[]).map(x=>esc(x.exercise)).join(" · ")}</div></article>`).join(""):'<div class="empty">No saved routines yet. Create one to build your training library.</div>';
@@ -320,7 +357,7 @@ function deleteEntry(id){const e=data.entries.find(x=>String(x.id)===String(id))
 function bindEntryActions(root){root.onclick=ev=>{const edit=ev.target.closest('[data-edit-entry]'),del=ev.target.closest('[data-delete-entry]');if(edit)editEntry(edit.dataset.editEntry);else if(del)deleteEntry(del.dataset.deleteEntry)}}
 function renderManage(selected){const keep=selected!==undefined?selected:$("manageGroup").value;fillGroupSelect($("manageGroup"),keep||$("group").value);const g=$("manageGroup").value;$("manageTitle").textContent=g?g+" Exercises":"Exercises";$("manageList").innerHTML=g?(exercises(g).map(n=>`<div class="manage-item"><span>${esc(n)}</span><button class="text-btn" data-rename="${esc(n)}">Rename</button><button class="text-btn" data-hide="${esc(n)}">Hide</button></div>`).join("")||'<p class="empty">No Exercises In This Group.</p>'):'<p class="empty">Select a Muscle Group to Manage Its Exercises.</p>';}
 function addExerciseTo(g){const n=prompt("Exercise name:");if(!n||!n.trim())return;data.custom[g]=[...(data.custom[g]||[]),n.trim()];persist();renderManage();if(g===$("group").value)populateExercises(n.trim())}
-$("openBuilder").onclick=openBuilder;$("closeBuilder").onclick=()=>{const wasRoutine=builderMode==="routine";builderMode="workout";$("workoutPanel").classList.remove("routine-builder-mode");$("builderPanel").classList.add("hidden");$("addAsGroup").classList.remove("hidden");$("builderLaunch").classList.remove("hidden");$("builderPanel").querySelector("h3").textContent="Choose Exercises";$("closeBuilder").textContent="Cancel";routineEditingId=null;routineDraftItems=[];builderSelected=[];if(wasRoutine)showView("planning");};$("builderSearch").addEventListener("input",renderBuilder);
+$("openBuilder").onclick=openBuilder;$("closeBuilder").onclick=()=>{const wasRoutine=builderMode==="routine";if(wasRoutine){$("routineNameWrap").classList.add("hidden");restoreRoutineBuilderPlacement();}builderMode="workout";$("workoutPanel").classList.remove("routine-builder-mode");$("builderPanel").classList.add("hidden");$("addAsGroup").classList.remove("hidden");$("builderLaunch").classList.remove("hidden");$("builderPanel").querySelector("h3").textContent="Choose Exercises";$("closeBuilder").textContent="Cancel";routineEditingId=null;routineDraftItems=[];builderSelected=[];if(wasRoutine)showView("planning");};$("builderSearch").addEventListener("input",renderBuilder);$("routineName").addEventListener("input",()=>{$("routineName").classList.remove("invalid");if(builderMode==="routine")renderBuilder();});
 $("addAsSelected").onclick=()=>addPlan(builderSelected.length===1?"single":builderSelected.length===2?"superset":"circuit");
 $("addAsGroup").onclick=()=>{if(builderMode==="routine")saveRoutineFromBuilder();else addPlan("single")};$("workoutName").addEventListener("input",()=>{$("workoutName").dataset.edited="true"});$("finishWorkout").onclick=finishWorkout;$("abandonWorkout").onclick=abandonWorkout;$("saveCompletedAsRoutine").onclick=saveLastWorkoutAsRoutine;$("manageFromBuilder").onclick=()=>{ $("builderPanel").classList.add("hidden");showView("manage");};
 $("group").onchange=()=>{$("exerciseArea").classList.remove("hidden");populateExercises()};

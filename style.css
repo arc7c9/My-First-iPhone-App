@@ -328,3 +328,22 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .builder-current-list small,.builder-pending-list small{opacity:.7;margin-left:5px}
 .builder-choice.already-added{opacity:.48;background:var(--card,#252b35)}
 .builder-choice.already-added .builder-choice-pick{cursor:not-allowed}
+
+/* v4.34: routine builder is reparented outside the dated workout-log card. */
+#workoutPanel > section.panel.routine-log-hidden{display:none!important}
+#workoutPanel > #builderPanel.routine-builder-mode,
+#workoutPanel > #builderPanel{width:100%;max-width:none;margin:0}
+
+/* v4.35: routine editing is a standalone view, not nested in the workout log. */
+#workoutPanel.routine-builder-mode > :not(#builderPanel){display:none!important}
+#workoutPanel.routine-builder-mode > #builderPanel{display:block;width:100%;max-width:none;margin:0}
+.routine-name-wrap{display:grid;gap:8px;margin:0 0 16px}
+.routine-name-wrap label{font-weight:700;color:var(--text)}
+.routine-name-input{width:100%}
+.routine-name-input.invalid{border-color:#e05b5b;outline:1px solid #e05b5b}
+.builder-current-list,.builder-pending-list{margin:0 0 10px;padding:10px 12px;border:1px solid var(--border,#3a414c);border-radius:12px;background:var(--card,#252b35)}
+.builder-current-list ol,.builder-pending-list ol{margin:7px 0 0;padding-left:22px}
+.builder-current-list li,.builder-pending-list li{padding:3px 0}
+.builder-current-list small,.builder-pending-list small{opacity:.7;margin-left:5px}
+.builder-choice.already-added{opacity:.42;background:var(--card,#252b35)}
+.builder-choice.already-added .builder-choice-pick{cursor:not-allowed}

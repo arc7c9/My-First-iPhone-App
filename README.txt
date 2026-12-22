@@ -76,3 +76,21 @@ v4.33 — Saved routine builder feedback
 - Newly checked exercises remain listed separately as the pending selection until added.
 - Workout builder behavior remains unchanged.
 - Updated the service-worker cache version to v4.33.
+
+
+v4.34 — Truly standalone saved-routine builder
+- The saved-routine builder is now moved outside the Log a Workout card in the page DOM.
+- The entire dated Log a Workout card is hidden while creating or editing a saved routine.
+- Cancel and Save Routine restore the builder to its original position and reveal the workout card.
+- This is a structural fix, not only a visual CSS override.
+- Updated service-worker cache version to v4.34.
+
+
+v4.35 — Saved routine builder/edit flow
+- Routine editing preloads the existing routine name and ordered exercise list.
+- Exercises already in the routine are displayed in the summary and greyed out/disabled in the picker.
+- New routine names are entered at the top before exercise selection; edits can rename the routine in the same field.
+- Save Routine uses the name field and no longer prompts after selection.
+- The builder is detached as a standalone view; sibling workout and recent-activity sections are hidden during routine building.
+- Cancel and Save restore the builder's original position.
+- Updated service-worker cache version to v4.35.

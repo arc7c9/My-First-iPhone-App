@@ -37,3 +37,18 @@ v4.28 DATED WORKOUT CALENDAR
 - Includes previous/next month navigation and a Today shortcut.
 - Preserved the existing recurring weekly routine scheduler below the month view.
 - Calendar is rendered from existing workout history; no storage-key change.
+
+
+v4.29 CALENDAR POLISH
+- Calendar date cells now have visible borders and individually outlined date numbers.
+- Month grid headings and date offsets follow the Week Starts On preference.
+- New installs and reset/default settings start on Sunday.
+- Existing saved Sunday/Monday preference is respected.
+- Changing the preference refreshes the calendar immediately.
+
+
+v4.30 ABANDON WORKOUT
+- Added an Abandon Workout action to the active workout queue.
+- Requires confirmation and warns that unfinished workout entries and unsaved sets will be discarded.
+- Cancels active rest timers and returns to the workout start screen.
+- Existing completed History entries are preserved.

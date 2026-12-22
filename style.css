@@ -286,3 +286,17 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .calendar-dot.planned{background:var(--muted)}
 .weekly-schedule-heading{margin-top:18px}
 @media(max-width:420px){.workout-month-calendar{gap:3px}.month-day{min-height:64px;padding:3px;border-radius:6px}.month-day.today{padding:2px}.month-date{font-size:.7rem}.month-workout{padding:2px 2px 2px 3px}.month-workout strong{font-size:.58rem}.month-workout small{font-size:.52rem}}
+
+/* v4.29 calendar alignment and date-cell definition */
+.workout-month-calendar{grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch}
+.month-day{box-sizing:border-box;min-height:82px;border:1px solid rgba(150,160,175,.42);background:var(--card);display:flex;flex-direction:column;align-items:stretch}
+.month-day.outside{border:1px solid transparent;background:transparent}
+.month-day:not(.outside) .month-date{display:flex;align-items:center;justify-content:center;align-self:flex-start;width:25px;height:25px;min-width:25px;margin:0 0 5px;border:1px solid rgba(150,160,175,.48);border-radius:7px;line-height:1;font-variant-numeric:tabular-nums}
+.month-day.today:not(.outside){border:2px solid var(--lime)}
+.month-day.today:not(.outside) .month-date{border-color:var(--lime);background:rgba(198,255,0,.12)}
+.month-workout{min-width:0}
+@media(max-width:420px){.month-day{min-height:70px}.month-day:not(.outside) .month-date{width:22px;height:22px;min-width:22px;font-size:.68rem;margin-bottom:3px}}
+
+/* v4.30 abandon-workout action */
+.queue-actions .abandon-workout-btn{color:var(--muted);font-size:.78rem;padding:8px 5px;white-space:nowrap}
+.queue-actions .abandon-workout-btn:active{color:var(--danger,#e06b6b)}

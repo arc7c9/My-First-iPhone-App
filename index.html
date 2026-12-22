@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.28 · Phase 2</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.30 · Phase 2</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -41,7 +41,7 @@
         <div class="builder-actions builder-actions-dock"><button id="addAsSelected" class="primary" type="button" disabled>Add Exercise (0)</button><button id="addAsGroup" class="secondary-btn" type="button" disabled>Add Exercises (0)</button></div>
         <p class="hint">One selection adds an exercise. Two can become a superset. Three or more can become a circuit. Selection order is preserved.</p>
       </section>
-      <div id="activeWorkout" class="active-workout hidden"><div class="section-head"><div><h3>Workout Queue</h3><p id="planDescription" class="hint"></p></div><div class="queue-actions"><button id="queueAddWorkout" class="secondary-btn" type="button">＋ Add To Workout</button><button id="finishWorkout" class="finish-workout-btn" type="button">Finish Workout</button></div></div><div class="workout-dashboard">
+      <div id="activeWorkout" class="active-workout hidden"><div class="section-head"><div><h3>Workout Queue</h3><p id="planDescription" class="hint"></p></div><div class="queue-actions"><button id="abandonWorkout" class="text-btn abandon-workout-btn" type="button">Abandon Workout</button><button id="queueAddWorkout" class="secondary-btn" type="button">＋ Add To Workout</button><button id="finishWorkout" class="finish-workout-btn" type="button">Finish Workout</button></div></div><div class="workout-dashboard">
           <div class="workout-name-row"><input id="workoutName" class="workout-name-input" aria-label="Workout name" value="Workout"/><span class="workout-name-caption">WORKOUT NAME</span></div>
           <div class="workout-overall-progress"><div class="workout-progress-label"><strong id="workoutProgress">0/0 sets complete</strong><span id="workoutProgressPct">0%</span></div><div class="workout-progress-track" role="progressbar" aria-label="Overall workout progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="workoutProgressBar"><span id="workoutProgressFill"></span></div></div>
           <div class="workout-stats-grid">

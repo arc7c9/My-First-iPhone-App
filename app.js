@@ -5,7 +5,7 @@ const BACKUP_SCHEMA="workout-log-full-backup", BACKUP_VERSION=1;
 const defaults={"Chest":["Bench Press","Incline Dumbbell Press","Chest Fly","Push-ups","Flat Dumbbell Press","Incline Barbell Bench Press","Decline Bench Press","Machine Chest Press","Smith Machine Bench Press","Cable Chest Fly","Pec Deck","Dumbbell Pullover","Chest Dip"],"Back":["Lat Pulldown","Seated Cable Row","Dumbbell Row","Pull-ups","Barbell Row","Pendlay Row","T-Bar Row","Chest-Supported Row","Single-Arm Cable Row","Straight-Arm Pulldown","Close-Grip Lat Pulldown","Assisted Pull-up","Chin-up","Conventional Deadlift","Sumo Deadlift","Back Extension"],"Shoulders":["Shoulder Press","Lateral Raise","Rear Delt Fly","Reverse Dumbbell Fly","Arnold Press","Seated Dumbbell Shoulder Press","Machine Shoulder Press","Front Raise","Cable Lateral Raise","Face Pull","Upright Cable Row","Machine Reverse Fly","Landmine Press"],"Biceps":["Dumbbell Curl","Hammer Curl","Preacher Curl","Barbell Curl","EZ-Bar Curl","Incline Dumbbell Curl","Concentration Curl","Cable Curl","Spider Curl","Reverse Curl","Zottman Curl"],"Triceps":["Triceps Pushdown","Overhead Triceps Extension","Close-Grip Bench Press","Skull Crusher","Dumbbell Overhead Extension","Cable Overhead Extension","Single-Arm Triceps Pushdown","Reverse-Grip Pushdown","Bench Dip"],"Legs":["Squat","Leg Press","Romanian Deadlift","Leg Curl","Calf Raise","Front Squat","Goblet Squat","Bulgarian Split Squat","Walking Lunge","Reverse Lunge","Step-up","Hack Squat","Leg Extension","Seated Leg Curl","Hip Thrust","Glute Bridge","Good Morning","Standing Calf Raise","Seated Calf Raise","Hip Abduction Machine","Hip Adduction Machine"],"Abs":["Crunch","Plank","Leg Raise","Cable Crunch","Bicycle Crunch","Reverse Crunch","Hanging Knee Raise","Hanging Leg Raise","Ab Wheel Rollout","Dead Bug","Bird Dog","Russian Twist","Side Plank","Pallof Press"],"Cardio":["Treadmill","Bike","Elliptical","Stair Stepper","Rower","Outdoor Run","Walking","Incline Treadmill Walk","Spin Bike","Outdoor Cycling","Swimming","Ski Erg","Jump Rope","HIIT","Stair Climber"],"Other":["Other","Farmer's Carry","Suitcase Carry","Kettlebell Swing","Sled Push","Sled Pull","Battle Ropes","Turkish Get-Up"]};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const todayKey=()=>new Date().toLocaleDateString("en-CA");
+const dateKey=value=>{if(!value)return todayKey();const raw=String(value).trim();let m=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${String(+m[2]).padStart(2,"0")}-${String(+m[3]).padStart(2,"0")}`;m=raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return `${m[3]}-${String(+m[1]).padStart(2,"0")}-${String(+m[2]).padStart(2,"0")}`;const d=new Date(raw);return Number.isNaN(d.getTime())?todayKey():`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}; const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const prettyDate=s=>new Date(s+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 let data=load(), selectedKey="", timerInterval=null, timerHideTimeout=null, remaining=45, timerRunning=false;
 let builderMode="workout", routineEditingId=null, builderSelected=[], routineDraftItems=[], lastFinishedRoutineItems=[], lastFinishedRoutineName="", workoutPlan=[], activePlanIndex=0, activePlanRound=0, builderTab="All", workoutStartedAt=0, activeRoutineId=null;
@@ -23,7 +23,7 @@ function load(){
    if(v3){d.entries=(v3.entries||[]).map(e=>({id:e.id||Date.now(),date:e.date||todayKey(),group:e.group,exercise:e.name||e.exercise,setsData:e.sets||[],unit:e.unit||"lb",notes:e.notes||""}));}
   }
  }catch(e){}
- d.entries=(Array.isArray(d.entries)?d.entries:[]).filter(e=>e&&typeof e==="object").map((e,i)=>({...e,exercise:e.exercise||e.name||"",date:e.date?String(e.date):todayKey(),id:e.id??(Date.now()+i),setsData:Array.isArray(e.setsData)?e.setsData:(Array.isArray(e.sets)?e.sets:undefined)})).filter(e=>e.group&&e.exercise);
+ d.entries=(Array.isArray(d.entries)?d.entries:[]).filter(e=>e&&typeof e==="object").map((e,i)=>({...e,exercise:e.exercise||e.name||"",date:dateKey(e.date),id:e.id??(Date.now()+i),setsData:Array.isArray(e.setsData)?e.setsData:(Array.isArray(e.sets)?e.sets:undefined)})).filter(e=>e.group&&e.exercise);
  d.groups=[...new Set([...Object.keys(defaults),...(Array.isArray(d.groups)?d.groups:[])])];
  return d;
 }
@@ -43,7 +43,7 @@ function normalizeBackup(raw){
  const cleanEntries=raw.entries.map((e,i)=>{
   if(!e||typeof e!=="object"||!e.exercise||!e.group)throw Error("Invalid workout entry");
   const sets=Array.isArray(e.setsData)?e.setsData:(Array.isArray(e.sets)?e.sets:[]);
-  return {...e,id:e.id??(Date.now()+i),date:e.date||todayKey(),group:String(e.group),exercise:String(e.exercise),
+  return {...e,id:e.id??(Date.now()+i),date:dateKey(e.date),group:String(e.group),exercise:String(e.exercise),
    setsData:sets.map(s=>({weight:s.weight??0,reps:s.reps??10})),unit:e.unit||raw.unit||"lb",notes:e.notes||""};
  });
  const custom={};Object.entries(raw.custom&&typeof raw.custom==="object"?raw.custom:{}).forEach(([g,list])=>{if(Array.isArray(list))custom[g]=[...new Set(list.map(String).map(x=>x.trim()).filter(Boolean))]});
@@ -353,9 +353,9 @@ function renderWorkoutMonth(){
  const groups=new Map();
  (data.entries||[]).forEach(e=>{
   if(!e.date)return;
-  const name=(e.workoutName||"Workout").trim()||"Workout";
-  const key=e.workoutId!==undefined&&e.workoutId!==null?String(e.workoutId):`${e.date}|${name}`;
-  if(!groups.has(key))groups.set(key,{date:String(e.date),name,entries:[]});
+  const date=dateKey(e.date),name=(e.workoutName||"Workout").trim()||"Workout";
+  const key=e.workoutId!==undefined&&e.workoutId!==null?`${date}|${String(e.workoutId)}`:`${date}|${name}`;
+  if(!groups.has(key))groups.set(key,{date,name,entries:[]});
   const g=groups.get(key);g.entries.push(e);if(e.workoutName)g.name=e.workoutName;
  });
  const byDate={};groups.forEach(g=>{(byDate[g.date]??=[]).push(g)});
@@ -378,9 +378,9 @@ function renderWorkoutMonth(){
  for(let day=1;day<=daysInMonth;day++){
   const key=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
   const workouts=byDate[key]||[],today=key===todayKeyValue,selected=key===calendarSelectedDate;
-  const completedDot=workouts.length?'<span class="calendar-dot completed" title="Completed workout" aria-label="Completed workout"></span>':'';
+  const completedDot=workouts.length?'<span class="calendar-dot completed" style="display:block;flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;border-radius:50%;background:#C6FF00;opacity:1;visibility:visible" title="Completed workout" aria-label="Completed workout"></span>':'';
   const plannedItems=plannedByDate[key]||[];
-  const plannedDot=plannedItems.length?'<span class="calendar-dot planned" title="Planned routine" aria-label="Planned routine"></span>':"";
+  const plannedDot=plannedItems.length?'<span class="calendar-dot planned" style="display:block;flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;border-radius:50%;background:#8BC400;opacity:1;visibility:visible" title="Planned routine" aria-label="Planned routine"></span>':"";
   cells.push(`<button type="button" class="month-day month-day-button${today?" today":""}${selected?" selected":""}${workouts.length?" has-workout":""}${plannedItems.length?" has-planned":""}" data-month-date="${key}" aria-pressed="${selected}" aria-label="${prettyDate(key)}${workouts.length?", completed workout":""}${plannedItems.length?", planned routine":""}"><span class="month-date">${day}</span><span class="month-day-dots">${completedDot}${plannedDot}</span></button>`);
  }
  const total=offset+daysInMonth,tail=(7-total%7)%7;
@@ -490,7 +490,14 @@ $("backupExport").onclick=()=>download("workout-log-full-backup.json",JSON.strin
 $("backupFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
  const raw=JSON.parse(await f.text());const restored=normalizeBackup(raw);
  if(!confirm(`Restore ${restored.entries.length} workout entries and ${Object.values(restored.custom).reduce((n,a)=>n+a.length,0)} custom exercises? This replaces the data currently in this app.`)){e.target.value="";return;}
- data=restored;persist();fillGroupSelect($("group"),"");$("group").selectedIndex=0;$("exerciseArea").classList.add("hidden");renderToday();renderHistory();renderManage();
+ const existingRoutines=Array.isArray(data.routines)?clone(data.routines):[];
+ const importedRoutines=Array.isArray(restored.routines)?restored.routines:[];
+ const mergedRoutines=[...existingRoutines];
+ importedRoutines.forEach(r=>{const i=mergedRoutines.findIndex(x=>String(x.id)===String(r.id)||(r.stockId&&x.stockId===r.stockId));if(i>=0)mergedRoutines[i]=r;else mergedRoutines.push(r);});
+ restored.routines=mergedRoutines;
+ if(!Object.keys(restored.schedule||{}).length)restored.schedule=clone(data.schedule||{});
+ if(!(restored.recurringSchedule||[]).length)restored.recurringSchedule=clone(data.recurringSchedule||[]);
+ data=restored;installStockRoutines();persist();fillGroupSelect($("group"),"");$("group").selectedIndex=0;$("exerciseArea").classList.add("hidden");renderToday();renderHistory();renderManage();
  $("shortRest").value=data.settings.short;$("longRest").value=data.settings.long;
  document.querySelectorAll(".unit").forEach(b=>b.classList.toggle("active",b.dataset.unit===data.unit));alert("Full backup restored, including custom exercises and settings.");
  }catch(err){alert("That backup file could not be read or has an unsupported format. No existing data was changed.");}finally{e.target.value=""}};

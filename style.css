@@ -433,3 +433,40 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .month-detail-exercise small{font-size:.74rem;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
 .planned-detail h4{color:#8BC400}
 @media(max-width:420px){.month-selected-details{padding:10px}.month-detail-workout{padding:8px}}
+
+/* v4.45 force visible date markers inside the monthly grid */
+.workout-month-calendar .month-day-button{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;min-height:70px!important;padding:5px!important;gap:4px!important}
+.workout-month-calendar .month-day-dots{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:6px!important;min-height:13px!important;padding:2px 3px!important}
+.workout-month-calendar .month-day-dots .calendar-dot{display:inline-block!important;visibility:visible!important;opacity:1!important;width:10px!important;height:10px!important;min-width:10px!important;border-radius:50%!important}
+.workout-month-calendar .month-day-dots .calendar-dot.completed{background:#C6FF00!important}
+.workout-month-calendar .month-day-dots .calendar-dot.planned{background:#8BC400!important}
+
+
+/* v4.47: keep monthly calendar status markers visible and fixed-size */
+#workoutMonthCalendar .month-day-button .month-day-dots{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  min-height:16px!important;
+  height:16px!important;
+  padding:2px 3px!important;
+  margin-top:1px!important;
+  position:relative!important;
+  z-index:2!important;
+  overflow:visible!important;
+}
+#workoutMonthCalendar .month-day-button .month-day-dots .calendar-dot{
+  display:block!important;
+  flex:0 0 10px!important;
+  width:10px!important;
+  height:10px!important;
+  min-width:10px!important;
+  min-height:10px!important;
+  border-radius:50%!important;
+  opacity:1!important;
+  visibility:visible!important;
+  position:relative!important;
+}
+#workoutMonthCalendar .month-day-button .month-day-dots .calendar-dot.completed{background:#C6FF00!important}
+#workoutMonthCalendar .month-day-button .month-day-dots .calendar-dot.planned{background:#8BC400!important}

@@ -470,3 +470,15 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 }
 #workoutMonthCalendar .month-day-button .month-day-dots .calendar-dot.completed{background:#C6FF00!important}
 #workoutMonthCalendar .month-day-button .month-day-dots .calendar-dot.planned{background:#8BC400!important}
+
+
+/* v4.48: planned dates use a hollow marker; completed workouts stay solid */
+#workoutMonthCalendar .month-day-button .month-day-dots .calendar-dot.completed{
+  background:#C6FF00!important;
+  border:0!important;
+}
+#workoutMonthCalendar .month-day-button .month-day-dots .calendar-dot.planned{
+  background:transparent!important;
+  border:2px solid #8BC400!important;
+  box-sizing:border-box!important;
+}

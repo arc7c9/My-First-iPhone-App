@@ -380,7 +380,7 @@ function renderWorkoutMonth(){
   const workouts=byDate[key]||[],today=key===todayKeyValue,selected=key===calendarSelectedDate;
   const completedDot=workouts.length?'<span class="calendar-dot completed" style="display:block;flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;border-radius:50%;background:#C6FF00;opacity:1;visibility:visible" title="Completed workout" aria-label="Completed workout"></span>':'';
   const plannedItems=plannedByDate[key]||[];
-  const plannedDot=plannedItems.length?'<span class="calendar-dot planned" style="display:block;flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;border-radius:50%;background:#8BC400;opacity:1;visibility:visible" title="Planned routine" aria-label="Planned routine"></span>':"";
+  const plannedDot=plannedItems.length?'<span class="calendar-dot planned" style="display:block;flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;border-radius:50%;background:transparent;border:2px solid #8BC400;box-sizing:border-box;opacity:1;visibility:visible" title="Planned routine" aria-label="Planned routine"></span>':"";
   cells.push(`<button type="button" class="month-day month-day-button${today?" today":""}${selected?" selected":""}${workouts.length?" has-workout":""}${plannedItems.length?" has-planned":""}" data-month-date="${key}" aria-pressed="${selected}" aria-label="${prettyDate(key)}${workouts.length?", completed workout":""}${plannedItems.length?", planned routine":""}"><span class="month-date">${day}</span><span class="month-day-dots">${completedDot}${plannedDot}</span></button>`);
  }
  const total=offset+daysInMonth,tail=(7-total%7)%7;

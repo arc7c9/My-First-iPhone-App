@@ -11,6 +11,7 @@ let data=load(), selectedKey="", timerInterval=null, timerHideTimeout=null, rema
 let builderMode="workout", routineEditingId=null, builderSelected=[], routineDraftItems=[], lastFinishedRoutineItems=[], lastFinishedRoutineName="", workoutPlan=[], activePlanIndex=0, activePlanRound=0, builderTab="All", workoutStartedAt=0, activeRoutineId=null;
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let calendarSelectedDay="Sunday";
+let calendarSelectedDate=todayKey();
 let autoNavigation=false;
 function load(){
  let d={entries:[],custom:{},groups:Object.keys(defaults),unit:"lb",drafts:{},hidden:[],settings:{short:45,long:120},profile:{weight:"",height:""},units:{weight:"lb",distance:"mi",height:"in",energy:"kcal",weekStart:"Sunday"},favorites:[],routines:[],schedule:{},recurringSchedule:[]};
@@ -286,6 +287,9 @@ function startRoutine(id){
  $("exerciseArea")?.classList.add("hidden");$("activeWorkout")?.classList.add("hidden");
  workoutPlan=clone(r.items||[]).map(x=>({...x,groupId:x.groupId??Date.now()+Math.random()}));
  if(!workoutPlan.length)return;
+ // finishWorkout hides the workout page sections; restore the normal workout surface before loading a routine again.
+ $("workoutPanel").classList.remove("hidden");$("workoutPanel").querySelectorAll(":scope > section.panel").forEach(section=>section.classList.remove("hidden"));
+ $("workoutCelebration")?.classList.add("hidden");$("restDock")?.classList.add("hidden");
  activeRoutineId=r.id;workoutStartedAt=Date.now();activePlanIndex=0;activePlanRound=0;
  $("workoutName").value=r.name;$("workoutName").dataset.edited="true";
  $("builderLaunch").classList.add("hidden");$("builderPanel").classList.add("hidden");
@@ -299,7 +303,7 @@ function recurringOccurrences(fromKey,toKey){
  (data.recurringSchedule||[]).forEach(rule=>{
   const routine=(data.routines||[]).find(r=>String(r.id)===String(rule.routineId));
   const interval=Math.max(1,Math.min(365,+rule.everyDays||1));
-  if(!routine||!/^\\d{4}-\\d{2}-\\d{2}$/.test(rule.startDate||""))return;
+  if(!routine||!/^\d{4}-\d{2}-\d{2}$/.test(rule.startDate||""))return;
   const start=new Date(rule.startDate+"T00:00:00Z");
   const first=start>from?start:from;
   const delta=Math.floor((first-start)/86400000);
@@ -318,7 +322,7 @@ function renderRecurringSchedules(){
  const routineSelect=$("recurringRoutine"),list=$("recurringScheduleList");
  if(!routineSelect||!list)return;
  const routines=data.routines||[];
- routineSelect.innerHTML=routines.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
+ routineSelect.innerHTML=`<option value="">Choose a routine</option>`+routines.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
  $("addRecurringSchedule").disabled=!routines.length;
  if(!$("recurringStartDate").value)$("recurringStartDate").value=todayKey();
  list.innerHTML=(data.recurringSchedule||[]).map(rule=>{
@@ -358,21 +362,40 @@ function renderWorkoutMonth(){
  const monthStart=`${year}-${String(month+1).padStart(2,"0")}-01`;
  const monthEnd=`${year}-${String(month+1).padStart(2,"0")}-${String(daysInMonth).padStart(2,"0")}`;
  const plannedByDate=recurringOccurrences(monthStart,monthEnd);
+ const monthCursor=new Date(year,month,1),todayKeyValue=todayKey();
+ while(monthCursor.getMonth()===month){
+  const key=`${year}-${String(month+1).padStart(2,"0")}-${String(monthCursor.getDate()).padStart(2,"0")}`;
+  if(key>=todayKeyValue){
+   const weekday=monthCursor.toLocaleDateString("en-US",{weekday:"long"});
+   const routineId=data.schedule?.[weekday];
+   const routine=(data.routines||[]).find(r=>String(r.id)===String(routineId));
+   if(routine){plannedByDate[key]=plannedByDate[key]||[];if(!plannedByDate[key].some(x=>String(x.id)===String(routine.id)))plannedByDate[key].push({id:routine.id,name:routine.name,items:routine.items||[]});}
+  }
+  monthCursor.setDate(monthCursor.getDate()+1);
+ }
  const cells=weekdayNames.map(d=>`<div class="month-weekday">${d}</div>`);
  for(let i=0;i<offset;i++)cells.push('<div class="month-day outside"></div>');
  for(let day=1;day<=daysInMonth;day++){
   const key=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
-  const workouts=byDate[key]||[],today=key===todayKey();
-  const historical=workouts.map(w=>{
-   const exercises=[...new Set(w.entries.map(e=>e.exercise||e.name).filter(Boolean))];
-   return `<article class="month-workout historical"><strong>${esc(w.name)}</strong><small>${esc(exercises.join(" · "))}</small></article>`;
-  }).join("");
-  const planned=(plannedByDate[key]||[]).map(w=>`<article class="month-workout planned"><strong>${esc(w.name)}</strong><small>Planned</small></article>`).join("");
-  cells.push(`<div class="month-day${today?" today":""}${workouts.length?" has-workout":""}${plannedByDate[key]?.length?" has-planned":""}"><span class="month-date">${day}</span>${historical}${planned||(!historical?'<span class="month-empty"></span>':'')}</div>`);
+  const workouts=byDate[key]||[],today=key===todayKeyValue,selected=key===calendarSelectedDate;
+  const completedDot=workouts.length?'<span class="calendar-dot completed" title="Completed workout" aria-label="Completed workout"></span>':'';
+  const plannedItems=plannedByDate[key]||[];
+  const plannedDot=plannedItems.length?'<span class="calendar-dot planned" title="Planned routine" aria-label="Planned routine"></span>':"";
+  cells.push(`<button type="button" class="month-day month-day-button${today?" today":""}${selected?" selected":""}${workouts.length?" has-workout":""}${plannedItems.length?" has-planned":""}" data-month-date="${key}" aria-pressed="${selected}" aria-label="${prettyDate(key)}${workouts.length?", completed workout":""}${plannedItems.length?", planned routine":""}"><span class="month-date">${day}</span><span class="month-day-dots">${completedDot}${plannedDot}</span></button>`);
  }
  const total=offset+daysInMonth,tail=(7-total%7)%7;
  for(let i=0;i<tail;i++)cells.push('<div class="month-day outside"></div>');
- root.innerHTML=cells.join("");
+ const selectedWorkouts=byDate[calendarSelectedDate]||[];
+ const selectedPlans=plannedByDate[calendarSelectedDate]||[];
+ const details=[];
+ if(selectedWorkouts.length){
+  details.push(`<section class="month-detail-group"><h4>Completed</h4>${selectedWorkouts.map(w=>`<article class="month-detail-workout"><strong>${esc(w.name)}</strong><div class="month-detail-exercises">${w.entries.map(e=>`<div class="month-detail-exercise"><span>${esc(e.exercise)}</span><small>${esc(e.cardioData?describeCardio(e):describeSets(e))}</small>${e.notes?`<small>Note: ${esc(e.notes)}</small>`:""}</div>`).join("")}</div></article>`).join("")}</section>`);
+ }
+ if(selectedPlans.length){
+  details.push(`<section class="month-detail-group planned-detail"><h4>Planned</h4>${selectedPlans.map(w=>`<article class="month-detail-workout"><strong>${esc(w.name)}</strong><div class="month-detail-exercises">${(w.items||[]).map(e=>`<div class="month-detail-exercise"><span>${esc(e.exercise)}</span><small>${esc(e.group||"")}${e.kind&&e.kind!=="single"?` · ${esc(e.kind)}`:""}</small></div>`).join("")||'<small>Exercise details unavailable.</small>'}</div></article>`).join("")}</section>`);
+ }
+ root.innerHTML=`${cells.join("")}<section class="month-selected-details"><div class="section-head"><h3>${prettyDate(calendarSelectedDate)}</h3><span class="hint">${selectedWorkouts.length+selectedPlans.length?`${selectedWorkouts.length} completed · ${selectedPlans.length} planned`:"No workouts scheduled"}</span></div>${details.length?details.join(""):'<p class="hint">No completed or planned workouts for this date.</p>'}</section>`;
+ root.querySelectorAll("[data-month-date]").forEach(button=>button.onclick=()=>{calendarSelectedDate=button.dataset.monthDate;renderWorkoutMonth()});
 }
 function renderCalendar(){
  renderWorkoutMonth();
@@ -476,12 +499,12 @@ function download(name,text,type){const a=document.createElement("a");a.href=URL
 $("createRoutine").onclick=openRoutineBuilder;
 $("routineTab").onclick=()=>{$("routineTab").classList.add("active");$("calendarTab").classList.remove("active");$("routineLibraryView").classList.remove("hidden");$("weeklyCalendarView").classList.add("hidden")};
 $("calendarTab").onclick=()=>{$("calendarTab").classList.add("active");$("routineTab").classList.remove("active");$("weeklyCalendarView").classList.remove("hidden");$("routineLibraryView").classList.add("hidden");renderCalendar()};
-$("calendarPrevMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderWorkoutMonth()};
-$("calendarNextMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderWorkoutMonth()};
-$("calendarToday").onclick=()=>{calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);renderWorkoutMonth()};
+$("calendarPrevMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);calendarSelectedDate=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,"0")}-01`;renderWorkoutMonth()};
+$("calendarNextMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);calendarSelectedDate=`${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth()+1).padStart(2,"0")}-01`;renderWorkoutMonth()};
+$("calendarToday").onclick=()=>{const now=new Date();calendarMonth=new Date(now.getFullYear(),now.getMonth(),1);calendarSelectedDate=todayKey();renderWorkoutMonth()};
 $("addRecurringSchedule").onclick=()=>{
  const routineId=+$("recurringRoutine").value,everyDays=Math.max(1,Math.min(365,+$("recurringInterval").value||1)),startDate=$("recurringStartDate").value;
- if(!routineId||!/^\\d{4}-\\d{2}-\\d{2}$/.test(startDate)){alert("Choose a routine and a valid first planned date.");return;}
+ if(!routineId||!/^\d{4}-\d{2}-\d{2}$/.test(startDate)){alert("Choose a routine and a valid first planned date.");return;}
  data.recurringSchedule=data.recurringSchedule||[];
  data.recurringSchedule.push({id:Date.now(),routineId,everyDays,startDate});
  persist();renderRecurringSchedules();renderWorkoutMonth();

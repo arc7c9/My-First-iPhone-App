@@ -405,3 +405,31 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .recurring-rule strong{grid-column:1/-1}
 .recurring-rule button{justify-self:start}
 @media(min-width:680px){.recurring-add{grid-template-columns:2fr 1fr 1.5fr auto;align-items:end}.recurring-add button{grid-column:auto}.recurring-rule{grid-template-columns:2fr 1fr 1.5fr auto}.recurring-rule strong{grid-column:auto}}
+
+
+/* v4.43 calendar status dots: completed history vs planned routines */
+.month-day-dots{display:flex;align-items:center;gap:5px;min-height:12px;padding:2px 3px}
+.month-day-dots .calendar-dot{width:9px;height:9px;min-width:9px;border-radius:50%;display:inline-block}
+.month-day-dots .calendar-dot.completed{background:var(--lime)}
+.month-day-dots .calendar-dot.planned{background:#8BC400}
+.calendar-legend .calendar-dot.planned{background:#8BC400}
+
+
+/* v4.44 selectable monthly calendar and selected-date details */
+.month-day-button{font:inherit;color:var(--text);text-align:left;cursor:pointer;appearance:none;width:100%;min-width:0}
+.month-day-button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.month-day-button.selected{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}
+.month-day-button .month-day-dots{display:flex;align-items:center;gap:5px;min-height:12px;padding:2px 3px}
+.month-day-button .calendar-dot{width:9px;height:9px;min-width:9px;border-radius:50%;display:inline-block}
+.month-selected-details{grid-column:1/-1;min-width:0;margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--surface,var(--card))}
+.month-selected-details .section-head{margin-bottom:10px}
+.month-detail-group{margin-top:12px}
+.month-detail-group h4{margin:0 0 8px;color:var(--lime);font-size:.85rem}
+.month-detail-workout{padding:10px;margin:8px 0;border:1px solid var(--border);border-radius:10px;background:var(--card)}
+.month-detail-workout>strong{display:block;margin-bottom:8px}
+.month-detail-exercises{display:grid;gap:7px}
+.month-detail-exercise{display:grid;gap:2px;padding:7px 0;border-top:1px solid var(--border)}
+.month-detail-exercise span{font-size:.86rem;font-weight:650}
+.month-detail-exercise small{font-size:.74rem;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+.planned-detail h4{color:#8BC400}
+@media(max-width:420px){.month-selected-details{padding:10px}.month-detail-workout{padding:8px}}

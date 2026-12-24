@@ -539,3 +539,12 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .streak-grid small,.streak-grid span{display:block;color:var(--muted);font-size:11px}
 .streak-grid strong{display:block;margin:7px 0 4px;font-size:21px;color:var(--lime)}
 @media(max-width:420px){.streak-grid{gap:7px}.streak-grid article{padding:10px}.streak-grid strong{font-size:18px}}
+
+/* v4.53 production-style navigation and Exercise Library */
+.menu-pop{min-width:238px;padding:7px}
+.menu-item{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:12px 13px;border-radius:10px}
+.menu-item svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:var(--lime,#c6ff00)}
+.menu-item span{font-weight:600;letter-spacing:.01em}
+.menu-item.active{background:rgba(198,255,0,.10);color:var(--lime,#c6ff00)}
+.library-section-label{display:flex;align-items:center;gap:9px;margin:14px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--lime);font-size:13px;font-weight:700}
+.library-section-label svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

@@ -549,7 +549,7 @@ function renderCalendar(){
 }
 
 function showView(name){
- const views={workout:"workoutPanel",planning:"planningPanel",manage:"managePanel",backup:"backupPanel",data:"dataPanel",history:"historyPanel",analytics:"analyticsPanel"};
+ const views={workout:"workoutPanel",planning:"planningPanel",manage:"managePanel",backup:"backupPanel",history:"historyPanel",analytics:"analyticsPanel"};
  Object.entries(views).forEach(([key,id])=>{const el=$(id);if(el){el.classList.toggle("hidden",key!==name);el.setAttribute("aria-hidden",key!==name);}});
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  $("menuPop").classList.add("hidden");$("historyBtn").setAttribute("aria-expanded","false");

@@ -97,26 +97,47 @@ function weightRecommendation(group,exercise){
 function entryVolume(e){return e.cardioData?0:setsFor(e).reduce((sum,s)=>sum+(+s.weight||0)*(+s.reps||0),0);}
 function renderAnalytics(){
  const root=$("analyticsContent");if(!root)return;
- const strength=(data.entries||[]).filter(e=>!e.cardioData);
+ const entries=data.entries||[];
+ const strength=entries.filter(e=>!e.cardioData);
  const totalVolume=strength.reduce((s,e)=>s+entryVolume(e),0);
+ const dateSet=new Set(entries.map(e=>e.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)));
+ const sortedDates=[...dateSet].sort();
+ const today=todayKey();
+ const dayMs=86400000;
+ const dayDiff=(a,b)=>Math.round((new Date(b+"T12:00:00").getTime()-new Date(a+"T12:00:00").getTime())/dayMs);
+ const currentDailyStart=sortedDates.length&&dayDiff(sortedDates[sortedDates.length-1],today)<=1?sortedDates[sortedDates.length-1]:null;
+ let currentDaily=0;
+ if(currentDailyStart){let cursor=currentDailyStart;while(dateSet.has(cursor)){currentDaily++;const d=new Date(cursor+"T12:00:00");d.setDate(d.getDate()-1);cursor=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}}
+ let longestDaily=0,runDaily=0,prevDate=null;
+ sortedDates.forEach(d=>{runDaily=prevDate&&dayDiff(prevDate,d)===1?runDaily+1:1;longestDaily=Math.max(longestDaily,runDaily);prevDate=d;});
+ const weekStart=d=>{const x=new Date(d+"T12:00:00");const weekday=(x.getDay()+6)%7;x.setDate(x.getDate()-weekday);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;};
+ const weekSet=new Set(sortedDates.map(weekStart));
+ const sortedWeeks=[...weekSet].sort();
+ const currentWeek=weekStart(today);
+ const priorWeekDate=new Date(today+"T12:00:00");priorWeekDate.setDate(priorWeekDate.getDate()-7);
+ const priorWeek=weekStart(`${priorWeekDate.getFullYear()}-${String(priorWeekDate.getMonth()+1).padStart(2,"0")}-${String(priorWeekDate.getDate()).padStart(2,"0")}`);
+ let currentWeekly=0;
+ if(weekSet.has(currentWeek)||weekSet.has(priorWeek)){let cursor=weekSet.has(currentWeek)?currentWeek:priorWeek;while(weekSet.has(cursor)){currentWeekly++;const d=new Date(cursor+"T12:00:00");d.setDate(d.getDate()-7);cursor=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}}
+ let longestWeekly=0,runWeekly=0,prevWeek=null;
+ sortedWeeks.forEach(w=>{runWeekly=prevWeek&&dayDiff(prevWeek,w)===7?runWeekly+1:1;longestWeekly=Math.max(longestWeekly,runWeekly);prevWeek=w;});
  const sessions=new Map();
- strength.forEach(e=>{const d=e.date||todayKey();sessions.set(d,(sessions.get(d)||0)+entryVolume(e));});
+ strength.forEach(e=>{const d=e.date||today;sessions.set(d,(sessions.get(d)||0)+entryVolume(e));});
  const weeks=[];
  for(let i=5;i>=0;i--){const end=new Date();end.setDate(end.getDate()-i*7);const start=new Date(end);start.setDate(start.getDate()-6);const key=`${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,"0")}-${String(start.getDate()).padStart(2,"0")}`;const label=start.toLocaleDateString(undefined,{month:"short",day:"numeric"});let v=0;sessions.forEach((vol,date)=>{if(date>=key&&date<=`${end.getFullYear()}-${String(end.getMonth()+1).padStart(2,"0")}-${String(end.getDate()).padStart(2,"0")}`)v+=vol;});weeks.push({label,value:v});}
  const max=Math.max(1,...weeks.map(w=>w.value));
  const muscleMap=new Map();
  strength.forEach(e=>{const g=e.group||"Other";const o=muscleMap.get(g)||{volume:0,last:""};o.volume+=entryVolume(e);if(!o.last||e.date>o.last)o.last=e.date;muscleMap.set(g,o);});
- const muscleRows=[...muscleMap].map(([name,v])=>{const days=v.last?Math.floor((Date.now()-new Date(v.last+"T12:00:00").getTime())/86400000):99;const pct=Math.max(0,Math.min(100,Math.round(days/2*100)));const status=days>=2?"Likely recovered":days===1?"Recovering":"Recently trained";return {name,...v,days,pct,status};}).sort((a,b)=>a.days-b.days);
+ const muscleRows=[...muscleMap].map(([name,v])=>{const days=v.last?Math.max(0,dayDiff(v.last,today)):99;const pct=Math.max(0,Math.min(100,Math.round(days/2*100)));const status=days>=2?"Likely recovered":days===1?"Recovering":"Recently trained";return {name,...v,days,pct,status};}).sort((a,b)=>a.days-b.days);
  const exerciseMap=new Map();
  strength.forEach(e=>{const k=e.group+"|"+(e.exercise||e.name);const maxW=setsFor(e).reduce((m,s)=>Math.max(m,+s.weight||0),0);exerciseMap.set(k,Math.max(exerciseMap.get(k)||0,maxW));});
  const prs=[...exerciseMap].sort((a,b)=>b[1]-a[1]).slice(0,8);
  root.innerHTML=`<div class="analytics-summary-grid"><article><small>Total logged volume</small><strong>${Math.round(totalVolume).toLocaleString()} ${esc(data.unit||"lb")}</strong></article><article><small>Strength entries</small><strong>${strength.length}</strong></article><article><small>Exercises tracked</small><strong>${exerciseMap.size}</strong></article></div>
+ <section class="analytics-card"><h3>Workout streaks</h3><p class="hint">Consecutive calendar days or Monday–Sunday weeks with at least one logged workout.</p><div class="streak-grid"><article><small>Current daily streak</small><strong>${currentDaily} ${currentDaily===1?"day":"days"}</strong><span>Best: ${longestDaily} ${longestDaily===1?"day":"days"}</span></article><article><small>Current weekly streak</small><strong>${currentWeekly} ${currentWeekly===1?"week":"weeks"}</strong><span>Best: ${longestWeekly} ${longestWeekly===1?"week":"weeks"}</span></article></div></section>
  <section class="analytics-card"><h3>Weekly training volume</h3><p class="hint">Weight × reps, summed across the last six weeks.</p><div class="volume-bars">${weeks.map(w=>`<div class="volume-bar-wrap"><strong>${w.value?Math.round(w.value).toLocaleString():"—"}</strong><div class="volume-bar-track"><i style="height:${Math.max(3,Math.round(w.value/max*100))}%"></i></div><small>${w.label}</small></div>`).join("")}</div></section>
- <section class="analytics-card"><h3>Muscle recovery estimates</h3><p class="hint">A simple 48-hour baseline after the most recent logged session for each muscle group. This is an estimate, not a physiological measurement.</p>
- ${muscleRows.length?muscleRows.map(m=>`<div class="recovery-row"><div><strong>${esc(m.name)}</strong><small>${m.days===0?"Trained today":m.days===1?"Trained yesterday":`Last trained ${m.days} days ago`}</small></div><span class="recovery-status">${m.status}</span><div class="recovery-track"><i style="width:${m.pct}%"></i></div></div>`).join(""):'<p class="hint">Log a workout to start seeing recovery estimates.</p>'}</section>
+ <section class="analytics-card"><h3>Muscle recovery estimates</h3><p class="hint">A simple 48-hour baseline after the most recent logged session for each muscle group. This is an estimate, not a physiological measurement. Bars show estimated time elapsed toward that 48-hour baseline.</p>
+ ${muscleRows.length?muscleRows.map(m=>`<div class="recovery-row"><div><strong>${esc(m.name)}</strong><small>${m.days===0?"Trained today":m.days===1?"Trained yesterday":`Last trained ${m.days} days ago`}</small></div><span class="recovery-status">${m.status} · ${m.pct}%</span><div class="recovery-track"><i style="width:${Math.max(5,m.pct)}%"></i></div></div>`).join(""):'<p class="hint">Log a workout to start seeing recovery estimates.</p>'}</section>
  <section class="analytics-card"><h3>Heaviest recorded sets</h3>${prs.length?prs.map(([key,w])=>{const [g,x]=key.split("|");return `<div class="pr-row"><div><strong>${esc(x)}</strong><small>${esc(g)}</small></div><b>${esc(w)} ${esc(data.unit||"lb")}</b></div>`}).join(""):'<p class="hint">Your recorded best weights will appear here.</p>'}</section>`;
 }
-
 function renderRows(rows){const currentIndex=rows.findIndex(s=>!s.completed);$("setRows").innerHTML=rows.map((s,i)=>`<div class="set-row${s.completed?' set-completed':''}${i===currentIndex?' current-set':''}" data-index="${i}" data-completed="${s.completed?'true':'false'}"><span class="set-number">${i+1}</span><input class="set-weight" type="number" min="0" step=".5" inputmode="decimal" placeholder="0" value="${esc(s.weight??"")}" aria-label="Set ${i+1} weight"><input class="set-reps" type="number" min="1" step="1" inputmode="numeric" value="${esc(s.reps??10)}" aria-label="Set ${i+1} reps"><button class="complete-set${s.completed?' checked':''}" type="button" aria-label="${s.completed?'Set completed':'Complete set'}" aria-pressed="${s.completed?'true':'false'}">✓</button><button class="remove-set" type="button" aria-label="Remove set" title="Remove set">×</button></div>`).join("");
  const recommendation=weightRecommendation($("group").value,$("exercise").value);
  const note=$("weightRecommendation");
@@ -317,8 +338,9 @@ function routinePreviewMarkup(items){
  return groupsById.map(g=>`<div class="routine-preview-group ${g.kind!=="single"?"linked":""}"><span class="routine-preview-kind">${g.kind==="circuit"?"Circuit":g.kind==="superset"?"Superset":"Exercise"}${g.items.length>1?` · ${g.items.length}`:""}</span><div class="routine-preview-items">${g.items.map(x=>`<span>${esc(x.exercise)}</span>`).join("")}</div></div>`).join("");
 }
 function renderRoutines(){
- const root=$("routineList"),routines=data.routines||[];
- root.innerHTML=routines.length?routines.map(r=>`<article class="routine-card"><div class="routine-card-head"><div><strong>${esc(r.name)}</strong><small>${(r.items||[]).length} exercises</small></div><div class="routine-card-actions"><button class="primary routine-start" data-start-routine="${r.id}" type="button">Start</button><button class="text-btn" data-edit-routine="${r.id}" type="button">Edit</button>${r.stockId?`<button class="text-btn" data-reset-routine="${r.id}" type="button">Reset to Default</button>`:`<button class="text-btn danger-text" data-delete-routine="${r.id}" type="button">Delete</button>`}</div></div><div class="routine-exercise-preview">${routinePreviewMarkup(r.items||[])}</div></article>`).join(""):'<div class="empty">No saved routines yet. Create one to build your training library.</div>';
+ const root=$("routineList"),allRoutines=data.routines||[],query=($("routineSearch")?.value||"").trim().toLowerCase();
+ const routines=allRoutines.filter(r=>!query||[r.name,...(r.items||[]).flatMap(x=>[x.exercise,x.group])].filter(Boolean).some(v=>String(v).toLowerCase().includes(query)));
+ root.innerHTML=routines.length?routines.map(r=>`<article class="routine-card"><div class="routine-card-head"><div><strong>${esc(r.name)}</strong><small>${(r.items||[]).length} exercises</small></div><div class="routine-card-actions"><button class="primary routine-start" data-start-routine="${r.id}" type="button">Start</button><button class="text-btn" data-edit-routine="${r.id}" type="button">Edit</button>${r.stockId?`<button class="text-btn" data-reset-routine="${r.id}" type="button">Reset to Default</button>`:`<button class="text-btn danger-text" data-delete-routine="${r.id}" type="button">Delete</button>`}</div></div><div class="routine-exercise-preview">${routinePreviewMarkup(r.items||[])}</div></article>`).join(""):query?'<div class="empty">No routines match your search.</div>': '<div class="empty">No saved routines yet. Create one to build your training library.</div>';
  root.querySelectorAll("[data-start-routine]").forEach(b=>b.onclick=()=>startRoutine(+b.dataset.startRoutine));
  root.querySelectorAll("[data-delete-routine]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this saved routine? Scheduled entries using it will remain but become unavailable."))return;data.routines=data.routines.filter(r=>r.id!==+b.dataset.deleteRoutine);Object.keys(data.schedule||{}).forEach(k=>{if(data.schedule[k]===+b.dataset.deleteRoutine)delete data.schedule[k]});persist();renderRoutines()});
  root.querySelectorAll("[data-edit-routine]").forEach(b=>b.onclick=()=>editRoutine(+b.dataset.editRoutine));
@@ -558,7 +580,7 @@ function renderToday(){
 function describeCardio(e){const fields=cardioFields[e.exercise]||[];return fields.filter(([k])=>e.cardioData?.[k]!==undefined&&e.cardioData[k]!==''&&e.cardioData[k]!==null).map(([k,label,unit])=>`${label}: ${e.cardioData[k]} ${unit}`).join(' · ')}
 function describeSets(e){return setsFor(e).map((s,i)=>`S${i+1}: ${s.weight||0} ${e.unit} × ${s.reps}`).join(" · ")}
 function entryHTML(e){return `<div class="entry" data-entry-id="${esc(e.id)}"><strong>${esc(e.exercise)}</strong><small>${e.workoutName?`Workout: ${esc(e.workoutName)}<br>`:""}${esc(e.group)} · ${prettyDate(e.date)}<br>${esc(e.cardioData?describeCardio(e):describeSets(e))}${e.notes?"<br>"+esc(e.notes):""}</small><div class="entry-actions"><button class="text-btn" type="button" data-edit-entry="${esc(e.id)}">Edit</button><button class="text-btn danger-text" type="button" data-delete-entry="${esc(e.id)}">Delete</button></div></div>`}
-function renderHistory(){const a=[...data.entries].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);$("historyEntries").innerHTML=a.length?a.map(entryHTML).join(""):'<div class="empty">No workouts logged yet.</div>';bindEntryActions($("historyEntries"))}
+function renderHistory(){const query=($("historySearch")?.value||"").trim().toLowerCase();const all=[...data.entries].sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);const a=all.filter(e=>!query||[e.exercise,e.group,e.workoutName,e.notes,e.date,prettyDate(e.date),e.cardioData?describeCardio(e):describeSets(e)].filter(Boolean).some(v=>String(v).toLowerCase().includes(query)));$("historyEntries").innerHTML=a.length?a.map(entryHTML).join(""):query?'<div class="empty">No workout history matches your search.</div>':'<div class="empty">No workouts logged yet.</div>';bindEntryActions($("historyEntries"))}
 function editEntry(id){
  const e=data.entries.find(x=>String(x.id)===String(id));if(!e)return;
  const date=prompt("Workout date (YYYY-MM-DD):",e.date);if(date===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Enter the date as YYYY-MM-DD.");return;}
@@ -636,6 +658,8 @@ $("addRecurringSchedule").onclick=()=>{
 };
 $("weekStartPref").addEventListener("change",()=>{data.units=data.units||{};data.units.weekStart=$("weekStartPref").value;persist();renderWorkoutMonth();renderCalendar()});
 document.getElementById("themeToggle").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleTheme();});applyTheme(localStorage.getItem("workout-log-theme")||"dark");
+$("routineSearch").addEventListener("input",renderRoutines);
+$("historySearch").addEventListener("input",renderHistory);
 // Every destination is a complete page; start on the workout log.
 showView("workout");
 $("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});

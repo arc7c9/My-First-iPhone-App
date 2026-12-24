@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.50 · Phase 2</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.52 · Phase 2</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop">
         <button class="menu-item" data-view="workout">Workout Log</button>
@@ -98,6 +98,7 @@
       <div class="planning-tabs"><button class="planning-tab active" id="routineTab" type="button">Routine Library</button><button class="planning-tab" id="calendarTab" type="button">Weekly Calendar</button></div>
       <section id="routineLibraryView">
         <div class="section-head"><h3>Saved Routines</h3><button class="primary small-primary" id="createRoutine" type="button">＋ Create Routine</button></div>
+        <input id="routineSearch" class="library-search" type="search" placeholder="Search routines or exercises…" aria-label="Search saved routines">
         <div id="routineList" class="routine-list"></div>
       </section>
       <section id="weeklyCalendarView" class="hidden">
@@ -127,6 +128,7 @@
     </section>
     <section class="panel hidden page-view" id="historyPanel">
       <div class="section-head"><h2>Workout History</h2><button class="text-btn" id="closeHistory" data-closeview>Back to Workout</button></div>
+      <input id="historySearch" class="library-search" type="search" placeholder="Search exercises, muscle groups, dates, notes…" aria-label="Search workout history">
       <div id="historyEntries" class="empty">No workouts logged yet.</div>
       <button class="danger-btn" id="exportBtn">Export My Data (CSV)</button>
     </section>

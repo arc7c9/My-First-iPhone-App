@@ -525,3 +525,17 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 .pr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .pr-row b{color:var(--lime);white-space:nowrap}
 @media(max-width:420px){.analytics-summary-grid strong{font-size:15px}.analytics-summary-grid article{padding:9px}.analytics-summary-grid small{font-size:10px}}
+
+/* v4.51 searchable routine library and workout history */
+.library-search{display:block;width:100%;box-sizing:border-box;margin:0 0 14px;padding:13px 15px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:11px;background:var(--card,#252b35);color:inherit;font:inherit;outline:none}
+.library-search:focus{border-color:var(--lime,#c6ff00);box-shadow:0 0 0 2px rgba(198,255,0,.12)}
+.library-search::placeholder{color:var(--muted,#9aa3b2)}
+
+/* v4.52 recovery visibility and workout consistency streaks */
+.recovery-row .recovery-track{display:block;width:100%;min-width:0}
+.recovery-row .recovery-track i{min-width:5px;background:var(--lime,#c6ff00);opacity:1}
+.streak-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.streak-grid article{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.streak-grid small,.streak-grid span{display:block;color:var(--muted);font-size:11px}
+.streak-grid strong{display:block;margin:7px 0 4px;font-size:21px;color:var(--lime)}
+@media(max-width:420px){.streak-grid{gap:7px}.streak-grid article{padding:10px}.streak-grid strong{font-size:18px}}

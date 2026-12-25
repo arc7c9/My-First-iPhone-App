@@ -676,4 +676,8 @@ function mediaManifestLoad(){fetch("./exercise-media/manifest.json").then(r=>r.j
 mediaManifestLoad();
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
 setInterval(()=>{if(workoutPlan.length)updateWorkoutDashboard()},15000);
-})();$("organizeWorkout")?.addEventListener("click",openOrganizer);$("closeOrganize")?.addEventListener("click",()=>$ ("organizeModal").classList.add("hidden"));$("saveOrganize")?.addEventListener("click",saveOrganizer);$("organizeModal")?.addEventListener("click",e=>{if(e.target===$("organizeModal"))$("organizeModal").classList.add("hidden");});
+$("organizeWorkout")?.addEventListener("click",openOrganizer);
+$("closeOrganize")?.addEventListener("click",()=>$("organizeModal").classList.add("hidden"));
+$("saveOrganize")?.addEventListener("click",saveOrganizer);
+$("organizeModal")?.addEventListener("click",e=>{if(e.target===$("organizeModal"))$("organizeModal").classList.add("hidden");});
+})();

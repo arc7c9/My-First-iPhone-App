@@ -578,3 +578,8 @@ body.in-active-workout #builderLaunch{display:none!important}
 .plan-progress-track.done i{background:var(--accent)}
 .plan-group-items{touch-action:pan-x pan-y}
 body{touch-action:pan-y}
+
+/* v4.62: immediate visual confirmation while timed exercise stopwatch is running */
+.timed-controls #timedStart{transition:background .12s ease,border-color .12s ease,box-shadow .12s ease,transform .12s ease}
+.timed-controls #timedStart.timed-running{background:var(--accent)!important;border-color:var(--accent)!important;color:#172000!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 2px 3px #0002;font-weight:850;transform:translateY(1px)}
+.timed-readout.timed-active{color:var(--accent);text-shadow:0 0 18px color-mix(in srgb,var(--accent) 24%,transparent)}

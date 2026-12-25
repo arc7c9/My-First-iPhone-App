@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.56 · Phase 2</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.59 · Phase 2</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop" aria-label="Main navigation">
 <button class="menu-item" data-view="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9v6m12-6v6M3 10v4m18-4v4M6 12h12M8 7v10m8-10v10"/></svg><span>Workout</span></button>
@@ -33,7 +33,7 @@
       <div id="builderLaunch" class="builder-launch"><button id="openBuilder" class="secondary-btn" type="button">＋ Build Workout</button><span class="hint">Select exercises in the order you want to perform them.</span></div>
       <section id="builderPanel" class="builder-panel hidden">
         <div class="section-head"><h3>Choose Exercises</h3><div class="builder-head-actions"><button id="manageFromBuilder" class="small-btn" type="button" aria-label="Add muscle groups or exercises">＋</button><button id="closeBuilder" class="text-btn" type="button">Cancel</button></div></div>
-        <div id="routineNameWrap" class="routine-name-wrap hidden"><label for="routineName">Routine name</label><input id="routineName" class="builder-search routine-name-input" type="text" maxlength="60" placeholder="Name your routine" autocomplete="off"></div>
+        <div id="routineNameWrap" class="routine-name-wrap hidden"><label for="routineName">Routine name</label><input id="routineName" class="builder-search routine-name-input" type="text" maxlength="60" placeholder="Name your routine" autocomplete="off"><button id="organizeRoutine" class="text-btn" type="button">Organize Exercises</button></div>
         <input id="builderSearch" class="builder-search" type="search" placeholder="Search exercises" autocomplete="off" aria-label="Search exercises">
         <div id="builderTabs" class="builder-tabs" role="tablist" aria-label="Filter by muscle group"></div>
         <div id="builderChoices" class="builder-choices"></div>
@@ -77,13 +77,19 @@
         <div id="weightRecommendation" class="weight-recommendation hidden"></div><div id="setRows"></div>
         </div>
         <div id="cardioFields" class="cardio-fields hidden"></div>
+        <div id="timedFields" class="timed-fields hidden">
+          <div class="timed-readout" id="timedReadout">00:00</div>
+          <div class="timed-controls"><button id="timedStart" class="secondary-btn" type="button">Start</button><button id="timedStop" class="secondary-btn" type="button">Stop</button><button id="timedReset" class="text-btn" type="button">Reset</button></div>
+          <label for="timedSeconds">Duration (seconds)</label><input id="timedSeconds" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter or adjust time">
+          <p class="hint">Use the stopwatch or enter the duration manually. Finish the workout to record this timed exercise.</p>
+        </div>
         <label for="notes">Notes <span class="optional">(optional)</span></label>
         <textarea id="notes" rows="2" placeholder="How did it feel? Any changes?"></textarea>
         <p id="savedMsg" class="saved-msg" aria-live="polite"></p>
       </div>
     </section>
 
-    <section id="workoutCelebration" class="panel workout-celebration hidden"><div class="celebration-hero"><div class="celebration-trophy">🏆</div><p class="eyebrow">WORKOUT COMPLETE</p><h2>Great Work!</h2><p id="celebrationWorkoutName"></p></div><div class="celebration-dashboard"><div class="celebration-stat"><strong id="celebrationDuration">—</strong><small>Duration</small></div><div class="celebration-stat"><strong id="celebrationExercises">—</strong><small>Exercises</small></div><div class="celebration-stat"><strong id="celebrationSets">—</strong><small>Sets completed</small></div><div class="celebration-stat"><strong id="celebrationVolume">—</strong><small>Total volume</small></div><div class="celebration-stat"><strong id="celebrationCalories">—</strong><small>Est. calories</small></div></div><section class="personal-bests"><h3>Personal Bests</h3><div id="personalBestList" class="personal-best-list"></div></section><div class="celebration-actions"><button id="saveCompletedAsRoutine" class="secondary-btn" type="button">Save as Routine</button><button id="celebrationDone" class="primary" type="button">Back to Workout Log</button></div></section>
+    <section id="workoutCelebration" class="panel workout-celebration hidden"><div class="celebration-hero"><div class="celebration-trophy">🏆</div><p class="eyebrow">WORKOUT COMPLETE</p><h2>Great Work!</h2><p id="celebrationWorkoutName"></p></div><div class="celebration-dashboard"><div class="celebration-stat"><strong id="celebrationDuration">—</strong><small>Duration</small></div><div class="celebration-stat"><strong id="celebrationExercises">—</strong><small>Exercises</small></div><div class="celebration-stat"><strong id="celebrationSets">—</strong><small>Sets completed</small></div><div class="celebration-stat"><strong id="celebrationVolume">—</strong><small>Total volume</small></div><div class="celebration-stat"><strong id="celebrationCalories">—</strong><small>Est. calories</small></div></div><p id="celebrationMuscles" class="celebration-muscles"></p><section class="personal-bests"><h3>Personal Bests</h3><div id="personalBestList" class="personal-best-list"></div></section><div class="celebration-actions"><button id="saveCompletedAsRoutine" class="secondary-btn" type="button">Save as Routine</button><button id="celebrationDone" class="primary" type="button">Back to Workout Log</button></div></section>
 
     <section class="panel today-panel">
       <div class="section-head"><h2>Recent Activity</h2><span id="sessionCount">0 entries</span></div>
@@ -160,6 +166,7 @@
       <h3>Backup &amp; Restore</h3>
       <p class="hint">Export a full backup before replacing app files or moving devices.</p>
       <button class="primary" id="backupExport">Export Full Backup (JSON)</button>
+      <p id="lastBackupStatus" class="hint backup-status" aria-live="polite">Last backup: Not yet exported from this device.</p>
       <label for="backupFile">Restore Backup</label><input id="backupFile" type="file" accept=".json,application/json">
       <button class="danger-btn" id="csvExport">Export CSV</button>
     </section>

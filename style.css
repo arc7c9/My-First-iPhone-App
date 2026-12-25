@@ -555,3 +555,19 @@ body:has(.rest-dock:not(.hidden)) .builder-panel.has-selection{padding-bottom:30
 
 /* Active workout organizer */
 .queue-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.queue-actions #organizeWorkout{padding:9px 12px;min-height:38px;font-size:12px}.organize-modal{position:fixed;inset:0;z-index:180;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:12px}.organize-modal.hidden{display:none}.organize-card{width:100%;max-width:560px;max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 20px 70px #0006}.organize-list{display:flex;flex-direction:column;gap:9px;margin:14px 0}.organize-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}.organize-row strong{display:block;font-size:13px}.organize-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.organize-controls{display:flex;gap:5px;align-items:center}.organize-controls button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font-size:16px}.organize-controls select{max-width:132px;min-width:100px;padding:7px 22px 7px 7px;font-size:11px}.organize-footer{position:sticky;bottom:0;background:var(--panel);padding-top:8px}.organize-footer .primary{width:100%;margin:0}.organize-group-heading{font-size:11px;color:var(--accent);font-weight:850;letter-spacing:.06em;text-transform:uppercase;margin:8px 2px 0}@media(min-width:600px){.organize-modal{align-items:center}.organize-card{max-height:80vh}}
+
+body.in-active-workout #builderLaunch{display:none!important}
+#organizeModal{z-index:9999;pointer-events:auto}
+#organizeModal .organize-card{pointer-events:auto}
+
+.backup-status{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.timed-fields{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);margin:12px 0}
+.timed-readout{font-size:42px;font-weight:850;text-align:center;font-variant-numeric:tabular-nums;color:var(--accent);padding:12px}
+.timed-controls{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+.timed-controls button{min-width:82px}
+.timed-fields input{width:100%;margin-top:6px}
+.set-row.bodyweight-row{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 38px 30px}
+.set-row.bodyweight-row .set-weight{display:none}
+.set-row.bodyweight-row:after{content:"BW";font-size:12px;font-weight:800;color:var(--accent);grid-column:2}
+
+.celebration-muscles{margin:12px 0;text-align:center;color:var(--muted);font-size:13px}

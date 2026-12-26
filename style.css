@@ -583,3 +583,15 @@ body{touch-action:pan-y}
 .timed-controls #timedStart{transition:background .12s ease,border-color .12s ease,box-shadow .12s ease,transform .12s ease}
 .timed-controls #timedStart.timed-running{background:var(--accent)!important;border-color:var(--accent)!important;color:#172000!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),inset 0 2px 3px #0002;font-weight:850;transform:translateY(1px)}
 .timed-readout.timed-active{color:var(--accent);text-shadow:0 0 18px color-mix(in srgb,var(--accent) 24%,transparent)}
+
+/* v4.63 organizer: compact remove action; grouping replaces manual reordering */
+.organize-controls{display:flex;align-items:center;gap:8px;min-width:0}
+.organize-controls select{flex:1;min-width:0}
+.organize-remove{flex:0 0 auto;min-height:36px;padding:0 10px;border:1px solid color-mix(in srgb,#e45b5b 55%,var(--line));border-radius:9px;background:transparent;color:#e87979;font-size:12px;font-weight:750}
+.organize-group-heading small{font-size:10px;opacity:.75;font-weight:650}
+.ramp-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 8px;padding:9px 11px;border:1px solid var(--border,#39414d);border-radius:10px;background:var(--card,#252b35);font-size:.82rem;color:var(--muted,#aab2bf)}
+.ramp-tools .small-btn{white-space:nowrap}
+
+
+/* v4.65 equipment filtering in the exercise picker */
+.equipment-filter-wrap{margin:0 0 10px}.equipment-filter-toggle{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:9px 14px;font-size:12px;font-weight:750}.equipment-filter-panel{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0 3px}.equipment-chip,.equipment-clear{border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);padding:8px 11px;font-size:12px;font-weight:650}.equipment-chip.active{background:var(--accent);border-color:var(--accent);color:#092018}.equipment-clear{border-style:dashed}.builder-choice-pick small{line-height:1.4}

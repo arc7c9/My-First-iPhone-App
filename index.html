@@ -15,7 +15,7 @@
 <body>
   <main class="app">
     <header>
-      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.62 · Phase 2</p></div>
+      <div><p class="eyebrow">YOUR TRAINING JOURNAL</p><h1>Lift Caddy</h1><p class="version-label">Preview v4.65 · Phase 2</p></div>
       <div class="header-actions"><button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Light Mode"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="menu-wrap"><button class="icon-btn" id="historyBtn" aria-label="Open menu" aria-expanded="false">☷</button>
       <nav class="menu-pop hidden" id="menuPop" aria-label="Main navigation">
 <button class="menu-item" data-view="workout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9v6m12-6v6M3 10v4m18-4v4M6 12h12M8 7v10m8-10v10"/></svg><span>Workout</span></button>
@@ -36,6 +36,7 @@
         <div id="routineNameWrap" class="routine-name-wrap hidden"><label for="routineName">Routine name</label><input id="routineName" class="builder-search routine-name-input" type="text" maxlength="60" placeholder="Name your routine" autocomplete="off"><button id="organizeRoutine" class="text-btn" type="button">Organize Exercises</button></div>
         <input id="builderSearch" class="builder-search" type="search" placeholder="Search exercises" autocomplete="off" aria-label="Search exercises">
         <div id="builderTabs" class="builder-tabs" role="tablist" aria-label="Filter by muscle group"></div>
+        <div class="equipment-filter-wrap"><button id="equipmentFilterToggle" class="equipment-filter-toggle" type="button" aria-expanded="false">Equipment filter</button><div id="equipmentFilterPanel" class="equipment-filter-panel hidden"></div></div>
         <div id="builderChoices" class="builder-choices"></div>
         <div id="builderSelection" class="builder-selection"></div>
         <div class="builder-actions builder-actions-dock"><button id="addAsSelected" class="primary" type="button" disabled>Add Exercise (0)</button><button id="addAsGroup" class="secondary-btn" type="button" disabled>Add Exercises (0)</button></div>

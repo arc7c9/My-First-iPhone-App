@@ -634,3 +634,16 @@ body{touch-action:pan-y}
 #organizeModal .organize-controls select{min-width:0;width:100%;max-width:100%}
 #organizeModal .organize-remove{white-space:nowrap;min-width:68px;padding:0 8px}
 @media(max-width:520px){#organizeModal .organize-row{grid-template-columns:minmax(0,1fr)}}
+
+/* v4.71: contain organizer scrolling on iOS and prevent background-page scroll */
+body.organizer-open{overflow:hidden!important;position:fixed!important;width:100%;overscroll-behavior:none;touch-action:none}
+#organizeModal{overflow:hidden;overscroll-behavior:contain;touch-action:pan-y}
+#organizeModal .organize-card{
+ max-height:calc(100dvh - 24px);
+ overflow-y:auto;
+ overflow-x:hidden;
+ overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-y;
+}
+#organizeModal .organize-footer{position:sticky;bottom:0;z-index:2;padding:10px 0 max(8px,env(safe-area-inset-bottom));background:var(--panel)}

@@ -298,31 +298,27 @@ function openOrganizer(mode="workout"){
  document.body.classList.add("organizer-open");
 }
 function renderOrganizer(){
- const root=$("organizeList"),items=organizerItems||[];
- if(!items.length){root.innerHTML='<p class="hint organize-empty">No exercises in this routine yet. Add exercises first, then organize them here.</p>';$('saveOrganize').disabled=true;return;}
- $('saveOrganize').disabled=false;
- const groups=[];
+ const root=$("organizeList"),items=organizerItems||[],groups=[];
  items.forEach((x,i)=>{let g=groups.find(y=>String(y.id)===String(x.groupId));if(!g){g={id:x.groupId,kind:x.kind||"single",items:[]};groups.push(g);}g.items.push({x,i});});
- const groupLabel=(g,j)=>`${g.items.length===1?'Standalone':g.kind==='circuit'?'Circuit':'Superset'} ${j+1}`;
- root.innerHTML=groups.map((g,gi)=>`<div class="organize-group-heading">${g.items.length===1?'Standalone':g.kind==='circuit'?'Circuit':'Superset'} · ${gi+1} <small>(${g.items.length})</small></div>`+g.items.map(({x,i})=>`<div class="organize-row"><div><strong>${esc(x.exercise)}</strong><small>${esc(x.group)}</small></div><div class="organize-controls"><button type="button" data-move-up="${i}" aria-label="Move ${esc(x.exercise)} up">↑</button><button type="button" data-move-down="${i}" aria-label="Move ${esc(x.exercise)} down">↓</button><select data-move-group="${i}" aria-label="Group for ${esc(x.exercise)}"><option value="keep" selected>Current group</option>${groups.map((d,j)=>String(d.id)!==String(g.id)?`<option value="${String(d.id)}">${groupLabel(d,j)}</option>`:'').join('')}<option value="new-single">New standalone</option><option value="new-superset">New superset</option><option value="new-circuit">New circuit</option></select><button type="button" class="organize-remove" data-remove-organized="${i}" aria-label="Remove ${esc(x.exercise)}">Remove</button></div></div>`).join('')).join('');
- root.querySelectorAll('[data-move-up]').forEach(b=>b.onclick=()=>moveOrganizedItem(+b.dataset.moveUp,-1));
- root.querySelectorAll('[data-move-down]').forEach(b=>b.onclick=()=>moveOrganizedItem(+b.dataset.moveDown,1));
- root.querySelectorAll('[data-move-group]').forEach(s=>s.onchange=()=>assignOrganizedGroup(+s.dataset.moveGroup,s.value));
- root.querySelectorAll('[data-remove-organized]').forEach(b=>b.onclick=()=>removeOrganizedItem(+b.dataset.removeOrganized));
+ root.innerHTML=groups.map((g,gi)=>`<div class="organize-group-heading">${g.kind==="circuit"?"Circuit":g.kind==="superset"?"Superset":"Standalone"} · ${gi+1}</div>`+g.items.map(({x,i})=>`<div class="organize-row"><div><strong>${esc(x.exercise)}</strong><small>${esc(x.group)}</small></div><div class="organize-controls"><button type="button" data-move-up="${i}" aria-label="Move ${esc(x.exercise)} up">↑</button><button type="button" data-move-down="${i}" aria-label="Move ${esc(x.exercise)} down">↓</button><select data-move-group="${i}" aria-label="Group for ${esc(x.exercise)}">${groups.map((d,j)=>`<option value="${String(d.id)}" ${String(d.id)===String(g.id)?"selected":""}>${d.kind==="circuit"?"Circuit":d.kind==="superset"?"Superset":"Standalone"} ${j+1}</option>`).join("")}<option value="new-single">New standalone</option><option value="new-superset">New superset</option><option value="new-circuit">New circuit</option></select></div></div>`).join("")).join("");
+ root.querySelectorAll("[data-move-up]").forEach(b=>b.onclick=()=>moveOrganizedItem(+b.dataset.moveUp,-1));
+ root.querySelectorAll("[data-move-down]").forEach(b=>b.onclick=()=>moveOrganizedItem(+b.dataset.moveDown,1));
+ root.querySelectorAll("[data-move-group]").forEach(s=>s.onchange=()=>assignOrganizedGroup(+s.dataset.moveGroup,s.value));
 }
 function assignOrganizedGroup(i,v){
- const items=organizerItems||[],x=items[i];if(!x||v==='keep')return;
- if(v==='new-single'||v==='new-superset'||v==='new-circuit'){
-  x.groupId=`group-${Date.now()}-${i}-${Math.floor(Math.random()*100000)}`;
-  x.kind=v==='new-single'?'single':v==='new-superset'?'superset':'circuit';
- }else{
-  const dest=items.find(y=>String(y.groupId)===v);
-  if(dest){x.groupId=dest.groupId;x.kind=dest.kind||'single';}
- }
- normalizeGroupKinds(items);renderOrganizer();
+ const items=organizerItems||[],x=items[i];if(!x)return;
+ if(v.startsWith("new-")){x.groupId=`group-${Date.now()}-${i}-${Math.floor(Math.random()*100000)}`;x.kind=v==="new-single"?"single":v==="new-superset"?"superset":"circuit";}
+ else {const dest=items.find(y=>String(y.groupId)===String(v));if(dest){x.groupId=dest.groupId;x.kind=dest.kind||"single";}}
+ renderOrganizer();
 }
 function removeOrganizedItem(i){const items=organizerItems||[];if(i<0||i>=items.length)return;items.splice(i,1);normalizeGroupKinds(items);if(!items.length){const mode=organizerMode;closeOrganizerModal();if(mode==='routine'){routineDraftItems=[];renderBuilder();}else{workoutPlan=[];activePlanIndex=0;renderPlan();}}else renderOrganizer();}
-function saveOrganizer(){const items=organizerItems||[];normalizeGroupKinds(items);if(organizerMode==="routine"){routineDraftItems=items;renderBuilder();}else{persist();renderPlan();if(workoutPlan.length)loadPlanExercise(Math.min(activePlanIndex,workoutPlan.length-1));}closeOrganizerModal();}
+function saveOrganizer(){
+ const items=organizerItems||[],groups=[];
+ items.forEach(x=>{let g=groups.find(y=>String(y.id)===String(x.groupId));if(!g){g={id:x.groupId,items:[]};groups.push(g);}g.items.push(x);});
+ groups.forEach(g=>{let kind=g.items[0].kind||"single";if(kind==="single"&&g.items.length>1)kind="superset";g.items.forEach((x,i)=>{x.kind=kind;x.order=i;});});
+ if(organizerMode==="routine"){routineDraftItems=items;renderBuilder();}else{persist();renderPlan();if(workoutPlan.length)loadPlanExercise(Math.min(activePlanIndex,workoutPlan.length-1));}
+ closeOrganizerModal();
+}
 function removePlanItem(i){const item=workoutPlan[i];if(!item)return;if(!confirm(`Remove ${item.exercise} from this workout? Its unfinished draft will be kept.`))return;workoutPlan.splice(i,1);normalizeGroupKinds(workoutPlan);if(!workoutPlan.length){activePlanIndex=0;$('activeWorkout').classList.add('hidden');$('builderLaunch')?.classList.remove('hidden');$('openBuilder').textContent='＋ Build Workout';$('exerciseArea').classList.add('hidden');return;}if(i<activePlanIndex)activePlanIndex--;else if(i===activePlanIndex)activePlanIndex=Math.min(i,workoutPlan.length-1);loadPlanExercise(activePlanIndex)}
 function renderExerciseHistory(){if(!$('exerciseHistoryPanel').classList.contains('hidden')){closeExerciseHistory();return;}const x=$('exercise').value,g=$('group').value;if(!x||!g)return;const entries=data.entries.filter(e=>e.group===g&&(e.exercise||e.name)===x).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(+b.id||0)-(+a.id||0));const strength=entries.filter(e=>!e.cardioData).flatMap(e=>setsFor(e).map((set,i)=>({weight:+set.weight||0,reps:+set.reps||0,unit:e.unit||data.unit||'lb',date:e.date,entry:e,set:i+1})));const best=strength.reduce((m,v)=>v.weight>m.weight?v:m,{weight:0,reps:0,unit:data.unit||'lb'});const latest=entries[0];let recovery=0,recoveryLabel='No recent session';if(latest){let lastTime=latest.endedAt?new Date(latest.endedAt).getTime():new Date((latest.date||todayKey())+'T12:00:00').getTime();const elapsed=Math.max(0,Date.now()-lastTime);recovery=Math.min(100,Math.round(elapsed/(48*60*60*1000)*100));recoveryLabel=recovery>=100?'Estimated recovered':`${recovery}% estimated`;}const avgWeight=strength.length?strength.reduce((sum,v)=>sum+v.weight,0)/strength.length:0;const avgReps=strength.length?strength.reduce((sum,v)=>sum+v.reps,0)/strength.length:0;const stats=`<div class="exercise-history-summary"><div class="exercise-history-metrics"><div><small>Best set</small><strong>${strength.length?`${esc(best.weight)} ${esc(best.unit)} × ${esc(best.reps)}`:'—'}</strong></div><div><small>Sessions</small><strong>${entries.length}</strong></div><div><small>Average set</small><strong>${strength.length?`${avgWeight.toFixed(1)} ${esc(strength[0].unit)} × ${avgReps.toFixed(1)} reps`:'—'}</strong></div></div><div class="recovery-summary"><div class="recovery-summary-head"><strong>Estimated recovery</strong><b>${latest?recovery+'%':'—'}</b></div><div class="recovery-track"><i style="width:${latest?recovery:0}%"></i></div><small>${esc(recoveryLabel)} · simple time-based reference; the dashboard estimate also accounts for logged workload. Neither is a measurement of muscle readiness.</small></div></div>`;$('exerciseHistoryTitle').textContent=x+' History';$('exerciseHistoryContent').innerHTML=stats+(entries.length?entries.map(e=>{const date=e.date?prettyDate(e.date):'Date unavailable';const body=e.cardioData?esc(describeCardio(e)):esc(setsFor(e).map((s,i)=>`Set ${i+1}: ${s.weight??0} ${e.unit||data.unit||'lb'} × ${s.reps??10}`).join(' · '));return `<article class="exercise-history-entry"><strong>${esc(date)}</strong>${body}${e.notes?`<div><b>Note:</b> ${esc(e.notes)}</div>`:''}</article>`}).join(''):'<p class="personal-best-empty">No previous workouts recorded for this exercise yet.</p>');$('exerciseHistoryPanel').classList.remove('hidden');$('exerciseHistoryBtn').setAttribute('aria-expanded','true');$('lastInfo').classList.add('hidden');$('mediaInfo').classList.add('hidden');}
 function closeExerciseHistory(){$("exerciseHistoryPanel").classList.add("hidden");$("exerciseHistoryBtn").setAttribute("aria-expanded","false");$("lastInfo").classList.remove("hidden");if(mediaFor($("exercise").value))$("mediaInfo").classList.remove("hidden");}

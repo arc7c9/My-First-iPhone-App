@@ -653,3 +653,11 @@ body.organizer-open{overflow:hidden!important;position:fixed!important;width:100
 #organizeModal .organize-controls{display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto;gap:5px;min-width:0}
 #organizeModal .organize-controls select{min-width:0;width:100%;max-width:100%}
 #organizeModal .organize-remove{white-space:nowrap;min-width:62px;padding:0 7px}
+
+/* v4.76: separate group-level and within-group organizer controls */
+#organizeModal .organize-group-block{display:flex;flex-direction:column;gap:7px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#organizeModal .organize-group-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 2px}
+#organizeModal .organize-group-move{display:flex;gap:5px;flex:0 0 auto}
+#organizeModal .organize-group-move button{width:32px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px}
+#organizeModal .organize-group-move button:disabled,#organizeModal .organize-controls button:disabled{opacity:.3}
+#organizeModal .organize-row{border-radius:10px}

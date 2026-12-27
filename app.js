@@ -145,16 +145,40 @@ function renderAnalytics(){
  const max=Math.max(1,...weeks.map(w=>w.value));
  const muscleMap=new Map();
  strength.forEach(e=>{const g=e.group||"Other";const o=muscleMap.get(g)||{volume:0,last:""};o.volume+=entryVolume(e);if(!o.last||e.date>o.last)o.last=e.date;muscleMap.set(g,o);});
- const muscleRows=[...muscleMap].map(([name,v])=>{const related=strength.filter(e=>e.group===name).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const lastEntry=related[0];const hoursSince=lastEntry?Math.max(0,(Date.now()-new Date((lastEntry.endedAt||lastEntry.date+'T12:00:00')).getTime())/3600000):999;const lastDay=lastEntry?.date||today;const lastDayEntries=related.filter(e=>e.date===lastDay);const workload=lastDayEntries.reduce((sum,e)=>sum+setsFor(e).reduce((v,set)=>v+Math.min(20,+set.reps||0)*(1+Math.min(2,(+set.weight||0)/Math.max(1,(data.unit||'lb')==='kg'?20:45))*.15),0),0);const hoursNeeded=Math.max(36,Math.min(72,36+workload*.45));const pct=Math.max(0,Math.min(100,Math.round(hoursSince/hoursNeeded*100)));const status=pct>=100?'Likely recovered':pct>=50?'Recovering':'Recently trained';return {name,last:lastDay,days:Math.floor(hoursSince/24),pct,status,hoursNeeded:Math.round(hoursNeeded),hoursLeft:Math.max(0,Math.ceil(hoursNeeded-hoursSince)),workload:Math.round(workload)};}).sort((a,b)=>a.pct-b.pct);
+ const muscleRows=[...muscleMap].map(([name,v])=>{const related=strength.filter(e=>e.group===name).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const lastEntry=related[0];const hoursSince=lastEntry?Math.max(0,(Date.now()-new Date((lastEntry.endedAt||lastEntry.date+'T12:00:00')).getTime())/3600000):999;const lastDay=lastEntry?.date||today;const lastDayEntries=related.filter(e=>e.date===lastDay);const workload=lastDayEntries.reduce((sum,e)=>sum+setsFor(e).reduce((v,set)=>v+Math.min(20,+set.reps||0)*(1+Math.min(2,(+set.weight||0)/Math.max(1,(data.unit||'lb')==='kg'?20:45))*.15),0),0);const sevenDaysAgo=new Date();sevenDaysAgo.setDate(sevenDaysAgo.getDate()-7);const sevenKey=`${sevenDaysAgo.getFullYear()}-${String(sevenDaysAgo.getMonth()+1).padStart(2,"0")}-${String(sevenDaysAgo.getDate()).padStart(2,"0")}`;const recentFrequency=new Set(related.filter(e=>e.date>=sevenKey).map(e=>e.date)).size;const hoursNeeded=Math.max(36,Math.min(72,36+workload*.35+Math.max(0,recentFrequency-1)*5));const pct=Math.max(0,Math.min(100,Math.round(hoursSince/hoursNeeded*100)));const status=pct>=100?'Likely recovered':pct>=50?'Recovering':'Recently trained';return {name,last:lastDay,days:Math.floor(hoursSince/24),pct,status,hoursNeeded:Math.round(hoursNeeded),hoursLeft:Math.max(0,Math.ceil(hoursNeeded-hoursSince)),workload:Math.round(workload),recentFrequency};}).sort((a,b)=>a.pct-b.pct);
  const exerciseMap=new Map();
  strength.forEach(e=>{const k=e.group+"|"+(e.exercise||e.name);const maxW=setsFor(e).reduce((m,s)=>Math.max(m,+s.weight||0),0);exerciseMap.set(k,Math.max(exerciseMap.get(k)||0,maxW));});
  const prs=[...exerciseMap].sort((a,b)=>b[1]-a[1]).slice(0,8);
+ const workoutDays=[...dateSet].sort();
+ const totalWorkouts=entries.length;
+ const cardioEntries=entries.filter(e=>e.cardioData);
+ const cardioMinutes=cardioEntries.reduce((sum,e)=>sum+(+e.cardioData?.time||0),0);
+ const allSets=strength.flatMap(e=>setsFor(e).map(s=>({exercise:e.exercise,group:e.group,weight:+s.weight||0,reps:+s.reps||0,date:e.date,unit:e.unit||data.unit||"lb"})));
+ const repRecords=new Map();
+ allSets.forEach(s=>{const k=s.group+"|"+s.exercise;const old=repRecords.get(k);if(!old||s.reps>old.reps||(s.reps===old.reps&&s.weight>old.weight))repRecords.set(k,s);});
+ const topRepRecords=[...repRecords.values()].filter(s=>s.reps>0).sort((a,b)=>b.reps-a.reps||b.weight-a.weight).slice(0,6);
+ const estimatedStrength=[...repRecords.values()].filter(s=>s.weight>0&&s.reps>0).map(s=>({...s,estimated1RM:s.weight*(1+s.reps/30)})).sort((a,b)=>b.estimated1RM-a.estimated1RM).slice(0,6);
+ const milestones=[10,25,50,100,250,500].filter(n=>totalWorkouts>=n);
+ const badges=[];
+ if(totalWorkouts>=1)badges.push(["First Session","Logged your first workout"]);
+ if(totalWorkouts>=10)badges.push(["Building Momentum","Logged 10 workouts"]);
+ if(totalWorkouts>=25)badges.push(["Consistency","Logged 25 workouts"]);
+ if(totalWorkouts>=50)badges.push(["Dedicated","Logged 50 workouts"]);
+ if(totalWorkouts>=100)badges.push(["Century Club","Logged 100 workouts"]);
+ if(longestWeekly>=4)badges.push(["Four-Week Run","Trained in four consecutive weeks"]);
+ if(exerciseMap.size>=10)badges.push(["Explorer","Tracked 10 different exercises"]);
+ const recentCutoff=new Date();recentCutoff.setDate(recentCutoff.getDate()-6);const recentKey=`${recentCutoff.getFullYear()}-${String(recentCutoff.getMonth()+1).padStart(2,"0")}-${String(recentCutoff.getDate()).padStart(2,"0")}`;
+ const recentDays=new Set(entries.filter(e=>e.date>=recentKey).map(e=>e.date)).size;
  root.innerHTML=`<div class="analytics-summary-grid"><article><small>Total logged volume</small><strong>${Math.round(totalVolume).toLocaleString()} ${esc(data.unit||"lb")}</strong></article><article><small>Strength entries</small><strong>${strength.length}</strong></article><article><small>Exercises tracked</small><strong>${exerciseMap.size}</strong></article></div>
  <section class="analytics-card"><h3>Workout streaks</h3><p class="hint">Consecutive calendar days or Monday–Sunday weeks with at least one logged workout.</p><div class="streak-grid"><article><small>Current daily streak</small><strong>${currentDaily} ${currentDaily===1?"day":"days"}</strong><span>Best: ${longestDaily} ${longestDaily===1?"day":"days"}</span></article><article><small>Current weekly streak</small><strong>${currentWeekly} ${currentWeekly===1?"week":"weeks"}</strong><span>Best: ${longestWeekly} ${longestWeekly===1?"week":"weeks"}</span></article></div></section>
  <section class="analytics-card"><h3>Weekly training volume</h3><p class="hint">Weight × reps, summed across the last six weeks.</p><div class="volume-bars">${weeks.map(w=>`<div class="volume-bar-wrap"><strong>${w.value?Math.round(w.value).toLocaleString():"—"}</strong><div class="volume-bar-track"><i style="height:${Math.max(3,Math.round(w.value/max*100))}%"></i></div><small>${w.label}</small></div>`).join("")}</div></section>
  <section class="analytics-card"><h3>Muscle recovery estimates</h3><p class="hint">Estimated recovery window based on time since training and logged working-set workload (sets, reps, and external load). Higher logged workload extends the estimate, within a 36–72 hour range. This is a planning aid, not a measurement of muscle readiness.</p>
- ${muscleRows.length?muscleRows.map(m=>`<div class="recovery-row"><div><strong>${esc(m.name)}</strong><small>${m.days===0?"Trained today":m.days===1?"Trained yesterday":`Last trained ${m.days} days ago`}</small></div><span class="recovery-status">${m.status} · ${m.pct}% · ${m.hoursLeft?m.hoursLeft+"h estimated remaining":"window passed"}</span><div class="recovery-track"><i style="width:${Math.max(5,m.pct)}%"></i></div></div>`).join(""):'<p class="hint">Log a workout to start seeing recovery estimates.</p>'}</section>
- <section class="analytics-card"><h3>Heaviest recorded sets</h3>${prs.length?prs.map(([key,w])=>{const [g,x]=key.split("|");return `<div class="pr-row"><div><strong>${esc(x)}</strong><small>${esc(g)}</small></div><b>${esc(w)} ${esc(data.unit||"lb")}</b></div>`}).join(""):'<p class="hint">Your recorded best weights will appear here.</p>'}</section>`;
+ ${muscleRows.length?muscleRows.map(m=>`<div class="recovery-row"><div><strong>${esc(m.name)}</strong><small>${m.days===0?"Trained today":m.days===1?"Trained yesterday":`Last trained ${m.days} days ago`}</small></div><span class="recovery-status">${m.status} · ${m.pct}% · ${m.hoursLeft?m.hoursLeft+"h estimated remaining":"window passed"} · ${m.recentFrequency} sessions in 7d</span><div class="recovery-track"><i style="width:${Math.max(5,m.pct)}%"></i></div></div>`).join(""):'<p class="hint">Log a workout to start seeing recovery estimates.</p>'}</section>
+ <section class="analytics-card"><h3>Training consistency</h3><div class="streak-grid"><article><small>Workouts logged</small><strong>${totalWorkouts}</strong><span>${recentDays} training days in the last 7 days</span></article><article><small>Cardio time logged</small><strong>${Math.round(cardioMinutes)} min</strong><span>${cardioEntries.length} cardio sessions</span></article></div></section>
+ <section class="analytics-card"><h3>Achievements</h3><p class="hint">Milestones earned from your saved workout history.</p>${badges.length?`<div class="achievement-grid">${badges.map(([name,detail])=>`<article class="achievement-item"><strong>${esc(name)}</strong><small>${esc(detail)}</small></article>`).join("")}</div>`:'<p class="hint">Your first milestone is waiting. Log a workout to get started.</p>'}</section>
+ <section class="analytics-card"><h3>Personal records</h3><p class="hint">Best recorded load for each exercise, plus rep and estimated strength records. Estimated 1RM is a formula-based comparison, not a tested lift.</p>${prs.length?prs.map(([key,w])=>{const [g,x]=key.split("|");return `<div class="pr-row"><div><strong>${esc(x)}</strong><small>${esc(g)} · heaviest recorded set</small></div><b>${esc(w)} ${esc(data.unit||"lb")}</b></div>`}).join(""):'<p class="hint">Your recorded best weights will appear here.</p>'}
+ ${topRepRecords.length?`<h4>Best rep performances</h4>${topRepRecords.map(s=>`<div class="pr-row"><div><strong>${esc(s.exercise)}</strong><small>${esc(s.group)} · ${s.weight} ${esc(s.unit)}</small></div><b>${s.reps} reps</b></div>`).join("")}`:""}
+ ${estimatedStrength.length?`<h4>Estimated strength leaders</h4>${estimatedStrength.map(s=>`<div class="pr-row"><div><strong>${esc(s.exercise)}</strong><small>${esc(s.group)} · ${s.weight} ${esc(s.unit)} × ${s.reps}</small></div><b>${Math.round(s.estimated1RM)} ${esc(s.unit)} est.</b></div>`).join("")}`:""}</section>`;
 }
 function renderRows(rows){const currentIndex=rows.findIndex(s=>!s.completed);$("setRows").innerHTML=rows.map((s,i)=>`<div class="set-row${isBodyweightExercise($("exercise").value)?" bodyweight-row":""}${s.completed?' set-completed':''}${i===currentIndex?' current-set':''}" data-index="${i}" data-completed="${s.completed?'true':'false'}"><span class="set-number">${i+1}</span><input class="set-weight" type="number" min="0" step=".5" inputmode="decimal" placeholder="0" value="${esc(s.weight??"")}" aria-label="Set ${i+1} weight"><input class="set-reps" type="number" min="1" step="1" inputmode="numeric" value="${esc(s.reps??10)}" aria-label="Set ${i+1} reps"><button class="complete-set${s.completed?' checked':''}" type="button" aria-label="${s.completed?'Set completed':'Complete set'}" aria-pressed="${s.completed?'true':'false'}">✓</button><button class="remove-set" type="button" aria-label="Remove set" title="Remove set">×</button></div>`).join("");
  const recommendation=weightRecommendation($("group").value,$("exercise").value);
@@ -300,18 +324,33 @@ function openOrganizer(mode="workout"){
 function renderOrganizer(){
  const root=$("organizeList"),items=organizerItems||[],groups=[];
  items.forEach((x,i)=>{let g=groups.find(y=>String(y.id)===String(x.groupId));if(!g){g={id:x.groupId,kind:x.kind||"single",items:[]};groups.push(g);}g.items.push({x,i});});
- root.innerHTML=groups.map((g,gi)=>`<div class="organize-group-heading">${g.kind==="circuit"?"Circuit":g.kind==="superset"?"Superset":"Standalone"} · ${gi+1}</div>`+g.items.map(({x,i})=>`<div class="organize-row"><div><strong>${esc(x.exercise)}</strong><small>${esc(x.group)}</small></div><div class="organize-controls"><button type="button" data-move-up="${i}" aria-label="Move ${esc(x.exercise)} up">↑</button><button type="button" data-move-down="${i}" aria-label="Move ${esc(x.exercise)} down">↓</button><select data-move-group="${i}" aria-label="Group for ${esc(x.exercise)}">${groups.map((d,j)=>`<option value="${String(d.id)}" ${String(d.id)===String(g.id)?"selected":""}>${d.kind==="circuit"?"Circuit":d.kind==="superset"?"Superset":"Standalone"} ${j+1}</option>`).join("")}<option value="new-single">New standalone</option><option value="new-superset">New superset</option><option value="new-circuit">New circuit</option></select></div></div>`).join("")).join("");
+ root.innerHTML=groups.map((g,gi)=>`<section class="organize-group-block"><div class="organize-group-heading"><span>${g.kind==="circuit"?"Circuit":g.kind==="superset"?"Superset":"Standalone"} · ${gi+1}</span><div class="organize-group-move"><button type="button" data-group-up="${gi}" aria-label="Move group ${gi+1} up" ${gi===0?"disabled":""}>↑</button><button type="button" data-group-down="${gi}" aria-label="Move group ${gi+1} down" ${gi===groups.length-1?"disabled":""}>↓</button></div></div>${g.items.map(({x,i},memberIndex)=>`<div class="organize-row"><div><strong>${esc(x.exercise)}</strong><small>${esc(x.group)}</small></div><div class="organize-controls"><button type="button" data-move-up="${i}" aria-label="Move ${esc(x.exercise)} up" ${memberIndex===0?"disabled":""}>↑</button><button type="button" data-move-down="${i}" aria-label="Move ${esc(x.exercise)} down" ${memberIndex===g.items.length-1?"disabled":""}>↓</button><select data-move-group="${i}" aria-label="Group for ${esc(x.exercise)}">${groups.map((d,j)=>`<option value="${String(d.id)}" ${String(d.id)===String(g.id)?"selected":""}>${d.kind==="circuit"?"Circuit":d.kind==="superset"?"Superset":"Standalone"} ${j+1}</option>`).join("")}<option value="new-single">New standalone</option><option value="new-superset">New superset</option><option value="new-circuit">New circuit</option></select></div></div>`).join("")}</section>`).join("");
  root.querySelectorAll("[data-move-up]").forEach(b=>b.onclick=()=>moveOrganizedItem(+b.dataset.moveUp,-1));
  root.querySelectorAll("[data-move-down]").forEach(b=>b.onclick=()=>moveOrganizedItem(+b.dataset.moveDown,1));
+ root.querySelectorAll("[data-group-up]").forEach(b=>b.onclick=()=>moveOrganizedGroup(+b.dataset.groupUp,-1));
+ root.querySelectorAll("[data-group-down]").forEach(b=>b.onclick=()=>moveOrganizedGroup(+b.dataset.groupDown,1));
  root.querySelectorAll("[data-move-group]").forEach(s=>s.onchange=()=>assignOrganizedGroup(+s.dataset.moveGroup,s.value));
 }
 function moveOrganizedItem(i,d){
- const items=organizerItems||[],t=i+d;
- if(i<0||i>=items.length||t<0||t>=items.length)return;
- const [item]=items.splice(i,1);items.splice(t,0,item);
+ const items=organizerItems||[],item=items[i];if(!item)return;
+ const members=items.map((x,index)=>({x,index})).filter(v=>String(v.x.groupId)===String(item.groupId));
+ const pos=members.findIndex(v=>v.index===i),target=members[pos+d];if(!target)return;
+ const a=items[i],b=items[target.index];items[i]=b;items[target.index]=a;
  if(organizerMode==="workout"){
-  if(activePlanIndex===i)activePlanIndex=t;
-  else if(activePlanIndex===t)activePlanIndex=i;
+  if(activePlanIndex===i)activePlanIndex=target.index;
+  else if(activePlanIndex===target.index)activePlanIndex=i;
+ }
+ renderOrganizer();
+}
+function moveOrganizedGroup(groupIndex,d){
+ const items=organizerItems||[],activeItem=organizerMode==="workout"?items[activePlanIndex]:null,groups=[];
+ items.forEach((x,i)=>{let g=groups.find(y=>String(y.id)===String(x.groupId));if(!g){g={id:x.groupId,items:[]};groups.push(g);}g.items.push({x,i});});
+ const targetIndex=groupIndex+d;if(groupIndex<0||targetIndex<0||targetIndex>=groups.length)return;
+ const ordered=groups.map(g=>g.items.map(v=>v.x));
+ const [moving]=ordered.splice(groupIndex,1);ordered.splice(targetIndex,0,moving);
+ const reordered=ordered.flat();items.splice(0,items.length,...reordered);
+ if(organizerMode==="workout"){
+  const active=items.findIndex(x=>x===activeItem);if(active>=0)activePlanIndex=active;
  }
  renderOrganizer();
 }

@@ -613,3 +613,13 @@ body{touch-action:pan-y}
 .organize-controls select{min-width:150px;max-width:190px}
 .organize-empty{padding:16px;border:1px dashed var(--line);border-radius:12px;text-align:center}
 @media(max-width:430px){.organize-row{grid-template-columns:1fr}.organize-controls{justify-content:space-between}.organize-controls select{flex:1;max-width:none}}
+
+/* v4.68: mobile organizer and workout-group layout */
+.organize-card,.organize-list,.organize-row,.organize-row>div{min-width:0;max-width:100%;box-sizing:border-box}
+.organize-row{grid-template-columns:minmax(0,1fr);width:100%;gap:9px}
+.organize-row strong{overflow-wrap:anywhere}
+.organize-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;min-width:0;gap:8px}
+.organize-controls select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:13px}
+.organize-remove{white-space:nowrap;min-width:70px;padding:0 9px!important;font-size:12px!important}
+.organize-card{width:min(100%,calc(100vw - 28px));overflow:hidden}
+.organize-list{overflow-x:hidden}

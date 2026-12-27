@@ -623,3 +623,14 @@ body{touch-action:pan-y}
 .organize-remove{white-space:nowrap;min-width:70px;padding:0 9px!important;font-size:12px!important}
 .organize-card{width:min(100%,calc(100vw - 28px));overflow:hidden}
 .organize-list{overflow-x:hidden}
+/* v4.70: routine editor belongs to Workout Planning; organizer is a body-level modal */
+#planningPanel.routine-builder-mode > :not(#builderPanel){display:none!important}
+#planningPanel.routine-builder-mode > #builderPanel{display:block!important;width:100%;max-width:none;margin:0}
+#planningPanel.routine-builder-mode .builder-actions{grid-template-columns:1fr 1fr}
+#organizeModal{position:fixed;inset:0;z-index:9999}
+#organizeModal .organize-card{width:min(100%,560px);max-width:calc(100vw - 24px);box-sizing:border-box}
+#organizeModal .organize-row{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
+#organizeModal .organize-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0}
+#organizeModal .organize-controls select{min-width:0;width:100%;max-width:100%}
+#organizeModal .organize-remove{white-space:nowrap;min-width:68px;padding:0 8px}
+@media(max-width:520px){#organizeModal .organize-row{grid-template-columns:minmax(0,1fr)}}

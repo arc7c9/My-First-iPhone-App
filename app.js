@@ -305,6 +305,16 @@ function renderOrganizer(){
  root.querySelectorAll("[data-move-down]").forEach(b=>b.onclick=()=>moveOrganizedItem(+b.dataset.moveDown,1));
  root.querySelectorAll("[data-move-group]").forEach(s=>s.onchange=()=>assignOrganizedGroup(+s.dataset.moveGroup,s.value));
 }
+function moveOrganizedItem(i,d){
+ const items=organizerItems||[],t=i+d;
+ if(i<0||i>=items.length||t<0||t>=items.length)return;
+ const [item]=items.splice(i,1);items.splice(t,0,item);
+ if(organizerMode==="workout"){
+  if(activePlanIndex===i)activePlanIndex=t;
+  else if(activePlanIndex===t)activePlanIndex=i;
+ }
+ renderOrganizer();
+}
 function assignOrganizedGroup(i,v){
  const items=organizerItems||[],x=items[i];if(!x)return;
  if(v.startsWith("new-")){x.groupId=`group-${Date.now()}-${i}-${Math.floor(Math.random()*100000)}`;x.kind=v==="new-single"?"single":v==="new-superset"?"superset":"circuit";}

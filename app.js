@@ -300,15 +300,18 @@ let organizerItems=null,organizerMode="workout";
 function normalizeGroupKinds(items){
  const groups=new Map();
  (items||[]).forEach((x,i)=>{
-  if(x.groupId===undefined||x.groupId===null||x.groupId==="")x.groupId=`single-${i}-${Date.now()}`;
+  if(x.groupId===undefined||x.groupId===null||x.groupId==="")x.groupId=`single-${Date.now()}-${i}`;
   const id=String(x.groupId);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(x);
  });
- groups.forEach(members=>{
+ groups.forEach((members,id)=>{
   const explicit=members.map(x=>x.kind).find(k=>k==="circuit"||k==="superset");
-  // Group size never determines circuit format. Preserve an explicitly selected
-  // circuit/superset; otherwise a multi-exercise group defaults to superset.
-  const kind=members.length===1?"single":(explicit||"superset");
-  members.forEach((x,i)=>{x.kind=kind;x.order=i;});
+  if(explicit){
+   members.forEach((x,i)=>{x.kind=explicit;x.order=i;});
+  }else{
+   // Legacy standalone exercises may share an ID; separate them instead of
+   // silently converting the whole collection into a superset.
+   members.forEach((x,i)=>{x.kind="single";x.groupId=members.length===1?id:`${id}-standalone-${i}-${Date.now()}`;x.order=0;});
+  }
  });
 }
 function closeOrganizerModal(){
@@ -376,7 +379,7 @@ function removeOrganizedItem(i){const items=organizerItems||[];if(i<0||i>=items.
 function saveOrganizer(){
  const items=organizerItems||[],groups=[];
  items.forEach(x=>{let g=groups.find(y=>String(y.id)===String(x.groupId));if(!g){g={id:x.groupId,items:[]};groups.push(g);}g.items.push(x);});
- groups.forEach(g=>{const explicit=g.items.map(x=>x.kind).find(k=>k==="circuit"||k==="superset");const kind=g.items.length===1?"single":(explicit||"superset");g.items.forEach((x,i)=>{x.kind=kind;x.order=i;});});
+ groups.forEach(g=>{const explicit=g.items.map(x=>x.kind).find(k=>k==="circuit"||k==="superset");const kind=explicit||"single";g.items.forEach((x,i)=>{x.kind=kind;x.order=i;});});
  if(organizerMode==="routine"){routineDraftItems=items;renderBuilder();}else{persist();renderPlan();if(workoutPlan.length)loadPlanExercise(Math.min(activePlanIndex,workoutPlan.length-1));}
  closeOrganizerModal();
 }

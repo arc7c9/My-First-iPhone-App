@@ -661,3 +661,27 @@ body.organizer-open{overflow:hidden!important;position:fixed!important;width:100
 #organizeModal .organize-group-move button{width:32px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px}
 #organizeModal .organize-group-move button:disabled,#organizeModal .organize-controls button:disabled{opacity:.3}
 #organizeModal .organize-row{border-radius:10px}
+
+/* v4.78 award badge presentation */
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.achievement-item{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(198,255,0,.075),rgba(255,255,255,.018))}
+.award-medal{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7ffb7 0 12%,#c6ff00 13% 42%,#789d00 43% 68%,#354500 69%);border:2px solid #d9ff64;box-shadow:0 2px 10px rgba(198,255,0,.2),inset 0 0 0 3px rgba(25,35,0,.22)}
+.award-medal span{font-size:20px;line-height:1;color:#263000;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.award-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.award-copy strong{font-size:12px;line-height:1.2}
+.award-copy small{font-size:10px;line-height:1.3;color:var(--muted)}
+.award-copy em{font-style:normal;font-size:9px;letter-spacing:1px;font-weight:800;color:var(--lime)}
+.next-award{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:11px}
+.next-award span{color:var(--muted);text-align:right}
+@media(max-width:420px){.achievement-grid{grid-template-columns:1fr}.achievement-item{padding:10px}.award-medal{width:44px;height:44px;flex-basis:44px}}
+
+/* v4.79: darker award colors in light mode for contrast */
+:root[data-theme="light"] .award-medal{
+ background:radial-gradient(circle at 35% 30%,#e4f3c7 0 12%,#8bc400 13% 42%,#397b18 43% 68%,#20512a 69%);
+ border-color:#397b18;
+ box-shadow:0 2px 8px rgba(32,81,42,.18),inset 0 0 0 3px rgba(255,255,255,.18);
+}
+:root[data-theme="light"] .award-medal span{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+:root[data-theme="light"] .award-copy em{color:#287a3c}
+:root[data-theme="light"] .achievement-item{background:linear-gradient(145deg,rgba(40,122,60,.07),rgba(255,255,255,.8));border-color:#cbd9cc}
+:root[data-theme="light"] .next-award{background:#f1f5ef;border-color:#cbd9cc}

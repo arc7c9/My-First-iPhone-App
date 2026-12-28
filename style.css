@@ -730,3 +730,27 @@ body.organizer-open{overflow:hidden!important;position:fixed!important;width:100
 /* v4.91: clean lime-outline settings cog (2D, no dimensional effects) */
 .menu-item[data-view="backup"] .settings-gear-icon{fill:none!important;stroke:#c6ff00!important;stroke-width:1.65!important;stroke-linecap:round;stroke-linejoin:round;filter:none!important;opacity:1}
 :root[data-theme="light"] .menu-item[data-view="backup"] .settings-gear-icon{stroke:#287a3c!important}
+
+/* v4.92: distinct illustrated award emblems, replacing repeated generic coin */
+.celebration-award{gap:14px;padding:12px 13px;background:linear-gradient(145deg,#303844,#1c222b);border-color:#58616b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 12px rgba(0,0,0,.16)}
+.achievement-emblem{width:78px;height:84px;flex:0 0 78px;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.38))}
+.achievement-emblem .badge-shell{stroke:#f2f4f6;stroke-width:3}
+.achievement-emblem .badge-face{fill:#171d25;stroke:#727c87;stroke-width:1.5}
+.achievement-emblem .badge-ribbon{stroke:#f5d77a;stroke-width:1.5}
+.achievement-emblem .symbol{fill:none;stroke:#dce3e9;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.achievement-emblem .symbol-fill{fill:#c6ff00;stroke:#e9ff9b;stroke-width:2}
+.achievement-emblem .laurel{fill:none;stroke:#9bcf25;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.achievement-emblem .badge-glint{fill:none;stroke:rgba(255,255,255,.65);stroke-width:2;stroke-linecap:round}
+.achievement-emblem.kind-first .badge-ribbon,.achievement-emblem.kind-elite .badge-ribbon{fill:#c69a31;stroke:#ffe5a0}
+.achievement-emblem.kind-first .symbol{stroke:#f2d47d}
+.achievement-emblem.kind-record .badge-shell{fill:#c4cbd2;stroke:#fff}
+.achievement-emblem.kind-record .symbol{stroke:#c6ff00;stroke-width:4.5}
+.achievement-emblem.kind-streak .badge-shell{fill:#aab3bd;stroke:#f7fafc}
+.achievement-emblem.kind-streak .symbol{stroke:#c6ff00}
+.achievement-emblem.kind-explorer .badge-shell{fill:#78a91b;stroke:#d9ff72}
+.achievement-emblem.kind-elite .badge-shell{fill:#d5ad42;stroke:#ffedb2}
+.achievement-emblem.kind-elite .symbol{stroke:#fff0b0}
+.achievement-emblem.kind-milestone .badge-shell{fill:#8eaa28;stroke:#e2f69a}
+:root[data-theme="light"] .celebration-award{background:linear-gradient(145deg,#f7faf5,#e9eee8);border-color:#c4d0c1}
+:root[data-theme="light"] .achievement-emblem .badge-face{fill:#29323b}
+@media(max-width:420px){.achievement-emblem{width:68px;height:74px;flex-basis:68px}}

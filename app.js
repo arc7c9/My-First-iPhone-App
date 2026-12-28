@@ -150,7 +150,17 @@ function renderAnalytics(){
  strength.forEach(e=>{const k=e.group+"|"+(e.exercise||e.name);const maxW=setsFor(e).reduce((m,s)=>Math.max(m,+s.weight||0),0);exerciseMap.set(k,Math.max(exerciseMap.get(k)||0,maxW));});
  const prs=[...exerciseMap].sort((a,b)=>b[1]-a[1]).slice(0,8);
  const workoutDays=[...dateSet].sort();
- const totalWorkouts=entries.length;
+ // A completed workout creates one history entry per exercise. Count the
+ // session once, using its shared workoutId; older records fall back to
+ // date + workout name, then date when no session metadata exists.
+ const workoutSessionKeys=new Set();
+ entries.forEach(e=>{
+  const key=e.workoutId!==undefined&&e.workoutId!==null&&e.workoutId!==""
+   ?`id:${e.workoutId}`
+   :(e.workoutName?`name:${e.date||""}|${e.workoutName}`:`date:${e.date||""}`);
+  workoutSessionKeys.add(key);
+ });
+ const totalWorkouts=workoutSessionKeys.size;
  const cardioEntries=entries.filter(e=>e.cardioData);
  const cardioMinutes=cardioEntries.reduce((sum,e)=>sum+(+e.cardioData?.time||0),0);
  const allSets=strength.flatMap(e=>setsFor(e).map(s=>({exercise:e.exercise,group:e.group,weight:+s.weight||0,reps:+s.reps||0,date:e.date,unit:e.unit||data.unit||"lb"})));
@@ -328,8 +338,10 @@ function openOrganizer(mode="workout"){
   builderSelected=[];renderBuilder();
  }
  const items=mode==="routine"?routineDraftItems:workoutPlan;
- organizerMode=mode;organizerItems=items;
- if(items.length)normalizeGroupKinds(items);
+ organizerMode=mode;
+ // Work on a private copy. Closing the organizer is Cancel; only Save commits.
+ organizerItems=clone(items);
+ if(organizerItems.length)normalizeGroupKinds(organizerItems);
  $("organizeTitle").textContent=mode==="routine"?"Organize Routine":"Organize Exercises";
  $("organizeModal").querySelector(".hint").textContent=mode==="routine"?"Exercises stay standalone unless you explicitly move them into a superset or circuit.":"Exercises stay standalone unless you explicitly move them into a superset or circuit.";
  renderOrganizer();
@@ -380,7 +392,7 @@ function saveOrganizer(){
  const items=organizerItems||[],groups=[];
  items.forEach(x=>{let g=groups.find(y=>String(y.id)===String(x.groupId));if(!g){g={id:x.groupId,items:[]};groups.push(g);}g.items.push(x);});
  groups.forEach(g=>{const explicit=g.items.map(x=>x.kind).find(k=>k==="circuit"||k==="superset");const kind=explicit||"single";g.items.forEach((x,i)=>{x.kind=kind;x.order=i;});});
- if(organizerMode==="routine"){routineDraftItems=items;renderBuilder();}else{persist();renderPlan();if(workoutPlan.length)loadPlanExercise(Math.min(activePlanIndex,workoutPlan.length-1));}
+ if(organizerMode==="routine"){routineDraftItems=clone(items);renderBuilder();}else{workoutPlan=clone(items);persist();renderPlan();if(workoutPlan.length)loadPlanExercise(Math.min(activePlanIndex,workoutPlan.length-1));}
  closeOrganizerModal();
 }
 function removePlanItem(i){const item=workoutPlan[i];if(!item)return;if(!confirm(`Remove ${item.exercise} from this workout? Its unfinished draft will be kept.`))return;workoutPlan.splice(i,1);normalizeGroupKinds(workoutPlan);if(!workoutPlan.length){activePlanIndex=0;$('activeWorkout').classList.add('hidden');$('builderLaunch')?.classList.remove('hidden');$('openBuilder').textContent='＋ Build Workout';$('exerciseArea').classList.add('hidden');return;}if(i<activePlanIndex)activePlanIndex--;else if(i===activePlanIndex)activePlanIndex=Math.min(i,workoutPlan.length-1);loadPlanExercise(activePlanIndex)}
@@ -733,6 +745,17 @@ function renderCalendar(){
 }
 
 function showView(name){
+ if(name==="workout"&&!workoutPlan.length&&$("builderPanel")?.classList.contains("hidden")){
+   const panel=$("workoutPanel");
+   panel?.classList.remove("hidden");
+   panel?.querySelectorAll(":scope > section.panel").forEach(section=>{
+     if(section.id!=="workoutCelebration")section.classList.remove("hidden");
+   });
+   $("workoutCelebration")?.classList.add("hidden");
+   $("builderLaunch")?.classList.remove("hidden");
+   $("activeWorkout")?.classList.add("hidden");
+   $("exerciseArea")?.classList.add("hidden");
+ }
  const views={workout:"workoutPanel",planning:"planningPanel",manage:"managePanel",backup:"backupPanel",history:"historyPanel",analytics:"analyticsPanel"};
  Object.entries(views).forEach(([key,id])=>{const el=$(id);if(el){el.classList.toggle("hidden",key!==name);el.setAttribute("aria-hidden",key!==name);}});
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));

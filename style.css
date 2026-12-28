@@ -754,3 +754,18 @@ body.organizer-open{overflow:hidden!important;position:fixed!important;width:100
 :root[data-theme="light"] .celebration-award{background:linear-gradient(145deg,#f7faf5,#e9eee8);border-color:#c4d0c1}
 :root[data-theme="light"] .achievement-emblem .badge-face{fill:#29323b}
 @media(max-width:420px){.achievement-emblem{width:68px;height:74px;flex-basis:68px}}
+
+/* v4.93: make the personal-record emblem read unmistakably as a dumbbell */
+.achievement-emblem.kind-record .badge-shell{fill:#b8c2cc;stroke:#f7fafc;stroke-width:3.5}
+.achievement-emblem.kind-record .badge-face{fill:#17202a;stroke:#7f8b96}
+.achievement-emblem.kind-record .dumbbell rect{fill:#c6ff00;stroke:#efffa8;stroke-width:1.5}
+.achievement-emblem.kind-record .laurel{stroke:#a9db36;stroke-width:3.2}
+
+/* v4.94: real illustrated badge artwork from the approved collection */
+.celebration-award{align-items:center;gap:13px;min-height:112px;padding:10px 12px}
+.achievement-art{display:block;width:104px;height:104px;flex:0 0 104px;object-fit:contain;object-position:center;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+.celebration-award>div:last-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.celebration-award em{font-size:9px;letter-spacing:.9px}
+.celebration-award strong{font-size:14px;line-height:1.2}
+.celebration-award small{font-size:11px;line-height:1.35}
+@media(max-width:420px){.achievement-art{width:88px;height:92px;flex-basis:88px}.celebration-award{min-height:100px;gap:9px;padding:8px}}

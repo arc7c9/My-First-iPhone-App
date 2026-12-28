@@ -769,3 +769,9 @@ body.organizer-open{overflow:hidden!important;position:fixed!important;width:100
 .celebration-award strong{font-size:14px;line-height:1.2}
 .celebration-award small{font-size:11px;line-height:1.35}
 @media(max-width:420px){.achievement-art{width:88px;height:92px;flex-basis:88px}.celebration-award{min-height:100px;gap:9px;padding:8px}}
+
+/* v4.96: earned vs in-progress achievement status */
+.achievement-item.is-earned{border-color:rgba(198,255,0,.48);background:linear-gradient(145deg,rgba(198,255,0,.11),rgba(255,255,255,.025))}
+.achievement-item.is-progress{opacity:.88}
+.achievement-item .achievement-progress-track{height:5px;border-radius:8px;overflow:hidden;background:rgba(150,160,170,.22);margin:3px 0}
+.achievement-item .achievement-progress-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#8bc400,#c6ff00)}
